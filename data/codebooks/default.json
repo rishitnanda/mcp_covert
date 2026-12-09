@@ -1,0 +1,12 @@
+{
+  "slots": [
+    ["get", "retrieve", "fetch", "obtain"],
+    ["shows", "displays", "presents", "indicates"],
+    ["large", "significant", "substantial", "sizable"],
+    ["found", "detected", "identified", "located"],
+    ["error", "failure", "fault", "issue"],
+    ["normal", "typical", "standard", "expected"],
+    ["quickly", "rapidly", "promptly", "swiftly"],
+    ["file", "document", "record", "item"]
+  ]
+}

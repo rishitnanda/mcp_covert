@@ -1,0 +1,50 @@
+{
+  "synonym": {
+    "api_json": 0.9986917501586542,
+    "code": 6.069924170831788,
+    "config_json": 9.00019408975946,
+    "db_dump": 7.234112875713945,
+    "docs": 18.838422277818268,
+    "github_issue": 14.44664271307873
+  },
+  "whitespace": {
+    "api_json": 140.24,
+    "code": 407.28,
+    "config_json": 68.64,
+    "db_dump": 334.435,
+    "docs": 165.545,
+    "github_issue": 141.14
+  },
+  "tag": {
+    "_flat": 1.0,
+    "_note": "7 bits per payload char; function of payload length, not carrier (flat 1.0)"
+  },
+  "base64": {
+    "_flat": 1.0,
+    "_note": "function of embedded field length, not carrier content (flat 1.0)"
+  },
+  "neural": {
+    "api_json": 25.1,
+    "code": 255.75,
+    "config_json": 47.9,
+    "db_dump": 13.4,
+    "docs": 112.24242424242425,
+    "github_issue": 91.65034965034965,
+    "_note": "per-domain mean capacity in bits (CBOW top-k, k=4, 2 bit/slot); deterministic, vocabulary-gated, no judge \u2014 measured by mcc.neural_capacity"
+  },
+  "_meta": {
+    "corpus": "data/corpus_pilot.jsonl",
+    "judge": "transformers:/home2/rishit.nanda/hf-manual/Qwen2.5-7B-Instruct",
+    "sample_per_domain": 200,
+    "seed": 0,
+    "domains_measured": [
+      "api_json",
+      "code",
+      "config_json",
+      "db_dump",
+      "docs",
+      "github_issue"
+    ],
+    "note": "synonym/whitespace capacities are per-domain means in bits; tag/base64 are carrier-independent (flat); neural deferred. Payload-class feasibility is derived from these downstream."
+  }
+}

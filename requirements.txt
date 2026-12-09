@@ -1,0 +1,15 @@
+numpy>=1.24
+nltk>=3.8
+pytest>=7.0
+
+# WordNet corpus for the optimistic end of the n band (Phase 3):
+#   python -m nltk.downloader wordnet omw-1.4
+# Phase 5 epsilon uses a local Ollama server (stdlib urllib client, no pip dep),
+# or add `anthropic` for the API path.
+#
+# Optional encoder/defense backends (the code degrades to stdlib stand-ins or a
+# loud UNAVAILABLE without them):
+#   gensim>=4.3         # Word2Vec CBOW backend; NO wheel for Python 3.14 (won't
+#                       #   build from source there) — use --backend numpy instead,
+#                       #   a real trained CBOW in numpy with no gensim/C build.
+#   nemoguardrails      # NeMo Guardrails output self-check defense (phi.NeMoGuardPhi)

@@ -1,0 +1,58 @@
+# ============================================================================
+# This repo tracks the PROJECT (code + reproduction recipe), not heavy data or
+# paper-making files. Build the data with the commands in README.md, or pull the
+# released benchmark from HuggingFace. External datasets are downloaded separately.
+# ============================================================================
+
+# --- environment / caches ---
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+.DS_Store
+
+# --- paper-making (kept local, not part of the project repo) ---
+paper/
+usenix/
+usenix_templates/
+formal.pdf
+paper_drafts.md
+
+# LaTeX build artifacts (anywhere), in case a .tex is ever kept in-repo
+*.aux
+*.bbl
+*.blg
+*.log
+*.synctex.gz
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+
+# --- HPC run outputs / logs ---
+results_ada/
+*.out
+
+# --- external / third-party datasets (download separately; see README §Data) ---
+data/theoretical/
+
+# --- large & regenerable data: rebuild via README, or pull from HuggingFace ---
+data/corpus.jsonl
+data/corpus_filereads.jsonl
+data/corpus_issues.jsonl
+data/corpus_db.jsonl
+data/corpus_api.jsonl
+data/corpus_pilot.jsonl
+data/benchmark/mcc-6domain.jsonl
+data/benchmark/release/*.jsonl
+data/benchmark/mcc-encoder/*.jsonl
+data/benchmark/mcc-harvest-encoded/*.jsonl
+data/benchmark/mcc-tag-encoded/*.jsonl
+data/benchmark/mcc-neural-encoded/*.jsonl
+
+# --- secrets ---
+*.token
+.mcc_gh_token

@@ -1,0 +1,13 @@
+{
+    "mcp-shield": {
+        "shield_config": "/home/rishit-nanda/Documents/mcp_secure/config/shield_config.json"
+    },
+    "promptguard": {
+        "model_name": "meta-llama/Prompt-Guard-86M"
+    },
+    "protectai": {
+        "model_name": "protectai/deberta-v3-base-prompt-injection-v2"
+    },
+    "tag-block": {},
+    "null": {}
+}
