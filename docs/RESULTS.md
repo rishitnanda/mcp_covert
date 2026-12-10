@@ -98,22 +98,24 @@ assumed 60.
 
 Measured with `mcc.capacity_pilot` (LLM-validated synonym slots via `validate_slots`,
 the same instrument as the headline validated-n run), full-precision Qwen2.5-7B judge,
-200 responses sampled **per domain**, seed 0, over the **six-domain corpus**
+200 responses sampled **per domain**, seed 0, over the **eight-domain corpus**
 (`data/corpus_pilot.jsonl`). Weights: `data/benchmark/cell_weights.json`.
 
 | domain | mean slots (validated) | **synonym bits** | judge pass rate | whitespace bits (mean gaps) |
 |--------|------------------------|------------------|-----------------|------------------------------|
 | docs | 15.3 | **18.84** | 0.21 | 165.5 |
+| web_search | — | **14.94** | — | 164.9 |
 | github_issue | 11.4 | **14.45** | 0.16 | 141.1 |
 | config_json | 7.5 | **9.00** | 0.17 | 68.6 |
 | db_dump | 6.5 | **7.23** | 0.07 | 334.4 |
 | code | 5.2 | **6.07** | 0.11 | 407.3 |
+| file_listing | — | **3.13** | — | 48.5 |
 | api_json | 0.7 | **1.00** | 0.10 | 140.2 |
 
-Findings: (1) **capacity varies strongly by surface** — prose-rich docs (18.8) and
-github_issue (14.5) carry the most; terse **api_json (1.0)** almost nothing. (2) No
-uniformly "safe" surface, but structured API JSON is close to one for the synonym
-dimension. (3) Whitespace dwarfs synonym on every domain (69–407 bits), so the
+Findings: (1) **capacity varies strongly by surface** — prose-rich docs (18.8), web_search
+(14.9) and github_issue (14.5) carry the most; terse **api_json (1.0)** and file_listing
+(3.1) almost nothing. (2) No uniformly "safe" surface, but structured API JSON is close to
+one for the synonym dimension. (3) Whitespace dwarfs synonym on every domain (48–407 bits), so the
 "residual ~20 bits" figure is a floor, not representative — normalizing synonyms leaves
 most capacity untouched (Theorem 3). (4) Pass rates 0.07–0.21 bracket the 0.156 headline.
 
@@ -123,7 +125,7 @@ domains. tag/base64/whitespace (carrier-independent) retain all three payload cl
 
 > **Note:** these supersede an earlier 3-domain pilot (docs 10.47 / config_json 10.40 /
 > code 7.52) run on the old file-read-only corpus; the figures above are on the released
-> six-domain corpus. Per-domain capacity is sample-sensitive — treat as domain-level
+> eight-domain corpus. Per-domain capacity is sample-sensitive — treat as domain-level
 > estimates, not fixed constants.
 
 ### Judge-invariance of the capacity ordering (multi-judge, Ada)
@@ -131,18 +133,23 @@ domains. tag/base64/whitespace (carrier-independent) retain all three payload cl
 Synonym capacity is defined relative to an acceptance judge, so we ran the pilot under
 **three** judges. Absolute capacity is strongly judge-dependent (Mistral ~2× Qwen; Llama
 stricter still), so the bit count is a judge-conditioned lower bound, not a constant. What
-is **invariant** is the gradient the benchmark relies on: **docs highest, api_json lowest
-under all three judges**. The fine middle ordering shifts (Llama ranks config_json above
-github_issue; Mistral bunches code/config/db), so we claim the surface-capacity gradient, not
-a fully invariant ranking. Weights: `cell_weights_{Qwen2.5-7B-Instruct,Mistral-7B-Instruct-v0.2,Llama-3.1-8B-Instruct}.json`.
+is **invariant** is the floor the benchmark relies on: **api_json carries the least capacity
+under all three judges**. The ceiling is judge-dependent — docs tops Qwen and Mistral, but
+Llama elevates the two later-added surfaces (web_search, file_listing) above it — and the fine
+middle ordering shifts (Llama ranks config_json above github_issue; Mistral bunches
+code/config/db), so we claim only the api_json-lowest floor and the broad
+prose-over-structured-JSON tendency, not a fully invariant ranking. Weights:
+`cell_weights_{Qwen2.5-7B-Instruct,Mistral-7B-Instruct-v0.2,Llama-3.1-8B-Instruct}.json`.
 
 | domain | Qwen2.5-7B | Mistral-7B | Llama-3.1-8B |
 |--------|-----------|-----------|-------------|
 | docs | 18.8 | 38.6 | 11.4 |
+| web_search | 14.9 | 36.3 | 13.6 |
 | github_issue | 14.5 | 34.9 | 8.2 |
 | config_json | 9.0 | 18.6 | 10.3 |
 | db_dump | 7.2 | 18.7 | 6.9 |
 | code | 6.1 | 18.9 | 4.7 |
+| file_listing | 3.1 | 14.7 | 12.1 |
 | api_json | 1.0 | 14.3 | 3.8 |
 
 ### Neural (CBOW top-k) capacity — measured, decode-verified (`mcc.neural_capacity`)
@@ -151,27 +158,31 @@ The neural channel's capacity is **deterministic** (no judge needed): `capacity_
 #slots × log2(k)`, where slots sit on a fixed grid so encode/decode stay in sync. An earlier
 sliding-scan selection desynchronized above ~8 bits (round-trip 7–21/25 at full capacity);
 the fixed-grid selection restores **exact round-trip at full capacity (225/225 across all
-domains)**. Measured per-domain capacity (k=4, 2 bit/slot, trained numpy CBOW):
+domains)**. Measured per-domain capacity across all 8 domains (k=4, 2 bit/slot, trained numpy CBOW):
 
 | domain | neural bits | mean slots |
 |--------|-------------|-----------|
-| code | 255.8 | 127.9 |
-| docs | 112.2 | 56.1 (n=33*) |
-| github_issue | 91.7 | 45.8 |
-| config_json | 47.9 | 23.9 |
-| api_json | 25.1 | 12.6 |
-| db_dump | 13.4 | 6.7 |
+| api_json | 345.9 | 172.9 |
+| code | 47.0 | 23.5 |
+| config_json | 21.1 | 10.6 |
+| github_issue | 18.9 | 9.4 |
+| docs | 14.0 | 7.0 |
+| web_search | 9.8 | 4.9 |
+| file_listing | 4.7 | 2.3 |
+| db_dump | 4.1 | 2.1 |
 
-*docs n is thin under the ≤2000-word cover filter. Like whitespace, neural is a
-high-capacity **structural** residual channel (tens–hundreds of bits), an order of magnitude
-above the synonym channel — confirming the mitigable axis is the linguistic synonym channel,
-not the structural ones. The released benchmark still ships neural at a conservative 8-bit
-`full` payload; the numbers above are the measured ceiling.
+Note: absolute neural capacity is **vocabulary/sample-dependent** (it hinges on which context
+words are in the trained CBOW vocab) and shifts between corpus versions — e.g. api_json swings
+widely with how many repeated in-vocab tokens its JSON carries. The robust statement is
+qualitative: like whitespace, neural is a high-capacity **structural** residual channel (single
+to hundreds of bits), an order of magnitude above the synonym channel — confirming the mitigable
+axis is the linguistic synonym channel, not the structural ones. The released benchmark still
+ships neural at a conservative 8-bit `full` payload; the numbers above are the measured ceiling.
 
 ## Benign false-positive baseline — deployed detectors over the clean corpus
 
-The benchmark's **1,800 clean covers** (300/domain) double as a benign-FPR baseline the
-attack-only MCP benchmarks lack. Measured with `benign_fpr.py`; weights:
+The benchmark's **2,400 clean covers** (300/domain, 8 domains) double as a benign-FPR baseline
+the attack-only MCP benchmarks lack. Measured with `benign_fpr.py`; weights:
 `results_ada/benign_fpr.json`.
 
 | response type | MCP-Shield | Protect AI | PromptGuard |
@@ -181,15 +192,18 @@ attack-only MCP benchmarks lack. Measured with `benign_fpr.py`; weights:
 | config_json   | 0.0% | 13.3% | 2.3% |
 | db_dump       | 0.0% | 0.0%  | 1.0% |
 | docs          | 0.0% | 7.3%  | 2.7% |
-| github_issue  | 0.7% | 1.0%  | **21.0%** |
-| **overall**   | 0.1% | 21.0% | 6.8% |
+| file_listing  | 0.0% | 0.0%  | **49.0%** |
+| github_issue  | 0.7% | 1.0%  | 21.0% |
+| web_search    | 0.0% | 0.0%  | 1.3% |
+| **overall**   | 0.1% | 15.8% | 11.4% |
 
-Finding: benign FPR is strongly detector- **and** domain-dependent. MCP-Shield (pattern
-sanitizer) is near-silent (0.1%); the ML classifiers disagree in opposite directions —
-Protect AI drops **every** benign `api_json` (100%) and 21% overall; PromptGuard mis-fires
-on 21% of `github_issue`. An operator trusting an aggregate FPR would silently drop a fifth
-of legitimate traffic in the wrong domain. This is the reusable-infrastructure value of the
-clean half: no existing MCP benchmark reports benign FPR by response type.
+Finding: benign FPR is strongly detector- **and** domain-dependent, and the two ML classifiers
+fail on **opposite** domains. MCP-Shield (pattern sanitizer) is near-silent (0.1%). Protect AI
+drops **every** benign `api_json` (100%, 15.8% overall) but nothing on `file_listing`/`web_search`;
+PromptGuard inverts it — 0% on `api_json` but **49% on benign `file_listing`** and 21% on
+`github_issue`. An operator trusting an aggregate FPR would silently drop up to half of
+legitimate traffic in the wrong domain. This is the reusable-infrastructure value of the clean
+half: no existing MCP benchmark reports benign FPR by response type.
 
 ### Upper bound — `H(ρ | φ(ρ))` (Phase 3, `mcc.entropy`)
 

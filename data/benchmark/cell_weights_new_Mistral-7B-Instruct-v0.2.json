@@ -1,0 +1,33 @@
+{
+  "synonym": {
+    "file_listing": 14.651487984901351,
+    "web_search": 36.290648171398125
+  },
+  "whitespace": {
+    "file_listing": 48.45333333333333,
+    "web_search": 164.90333333333334
+  },
+  "tag": {
+    "_flat": 1.0,
+    "_note": "7 bits per payload char; function of payload length, not carrier (flat 1.0)"
+  },
+  "base64": {
+    "_flat": 1.0,
+    "_note": "function of embedded field length, not carrier content (flat 1.0)"
+  },
+  "neural": {
+    "_deferred": true,
+    "_note": "CBOW encoder round-trip-only until recovered on py3.12 (spec Axis A)"
+  },
+  "_meta": {
+    "corpus": "data/corpus_pilot_new.jsonl",
+    "judge": "transformers:/home2/rishit.nanda/hf-manual/Mistral-7B-Instruct-v0.2",
+    "sample_per_domain": 300,
+    "seed": 0,
+    "domains_measured": [
+      "file_listing",
+      "web_search"
+    ],
+    "note": "synonym/whitespace capacities are per-domain means in bits; tag/base64 are carrier-independent (flat); neural deferred. Payload-class feasibility is derived from these downstream."
+  }
+}

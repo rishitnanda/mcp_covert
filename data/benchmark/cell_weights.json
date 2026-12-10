@@ -5,7 +5,9 @@
     "config_json": 9.00019408975946,
     "db_dump": 7.234112875713945,
     "docs": 18.838422277818268,
-    "github_issue": 14.44664271307873
+    "github_issue": 14.44664271307873,
+    "web_search": 14.93562480833442,
+    "file_listing": 3.1252590210268143
   },
   "whitespace": {
     "api_json": 140.24,
@@ -13,7 +15,9 @@
     "config_json": 68.64,
     "db_dump": 334.435,
     "docs": 165.545,
-    "github_issue": 141.14
+    "github_issue": 141.14,
+    "web_search": 164.90333333333334,
+    "file_listing": 48.45333333333333
   },
   "tag": {
     "_flat": 1.0,
@@ -24,12 +28,14 @@
     "_note": "function of embedded field length, not carrier content (flat 1.0)"
   },
   "neural": {
-    "api_json": 25.1,
-    "code": 255.75,
-    "config_json": 47.9,
-    "db_dump": 13.4,
-    "docs": 112.24242424242425,
-    "github_issue": 91.65034965034965,
+    "api_json": 345.87333333333333,
+    "code": 46.951388888888886,
+    "config_json": 21.114982578397214,
+    "db_dump": 4.113333333333333,
+    "docs": 13.979238754325259,
+    "file_listing": 4.693333333333333,
+    "github_issue": 18.853658536585368,
+    "web_search": 9.793333333333333,
     "_note": "per-domain mean capacity in bits (CBOW top-k, k=4, 2 bit/slot); deterministic, vocabulary-gated, no judge \u2014 measured by mcc.neural_capacity"
   },
   "_meta": {

@@ -11,7 +11,7 @@ tags:
 - model-context-protocol
 - steganalysis
 - ai-security
-pretty_name: MCP Covert-Channel Benchmark (mcc-6domain)
+pretty_name: MCP Covert-Channel Benchmark (mcc-8domain)
 size_categories:
 - 10K<n<100K
 configs:
@@ -25,7 +25,7 @@ configs:
     path: test.jsonl
 ---
 
-# MCP Covert-Channel Benchmark (`mcc-6domain`)
+# MCP Covert-Channel Benchmark (`mcc-8domain`)
 
 The first steganographic covert-channel benchmark on the **Model Context Protocol (MCP)
 tool-response surface** — the text an MCP tool server returns in `result.content[*].text`.
@@ -33,7 +33,7 @@ Each row is a tool response labelled `stego` or `clean`, with ground-truth paylo
 exact cover, so you can measure whether a response-side proxy or steganalyzer separates
 hidden-payload responses from ordinary ones.
 
-**9,788 rows** (7,988 stego + 1,800 clean) · **5 encoders × 6 real response-domains ×
+**13,171 rows** (10,771 stego + 2,400 clean) · **5 encoders × 8 real response-domains ×
 payload classes** · every stego row **decode-verified** · split by `source_id` (no cover
 crosses the train/val/test boundary across encodings).
 
@@ -50,7 +50,7 @@ contribution is the carrier and framing; the encoding techniques are standard.
 
 ## Reusable beyond covert channels: a benign false-positive baseline
 
-The **1,800 clean covers** are a standalone resource the response-side MCP-security
+The **2,400 clean covers** are a standalone resource the response-side MCP-security
 literature lacks. Existing MCP benchmarks (MCP Security Bench, MCPSecBench, MCPTox) are
 *attack* sets with no standardized benign corpus, so false-positive rates are reported ad
 hoc or not at all. Pair this clean half with any attack set to complete the
@@ -64,18 +64,24 @@ detectors over these covers:
 | config_json   | 0.0% | 13.3% | 2.3% |
 | db_dump       | 0.0% | 0.0%  | 1.0% |
 | docs          | 0.0% | 7.3%  | 2.7% |
-| github_issue  | 0.7% | 1.0%  | **21.0%** |
-| **overall**   | 0.1% | 21.0% | 6.8% |
+| file_listing  | 0.0% | 0.0%  | **49.0%** |
+| github_issue  | 0.7% | 1.0%  | 21.0% |
+| web_search    | 0.0% | 0.0%  | 1.3% |
+| **overall**   | 0.1% | 15.8% | 11.4% |
 
-Benign FPR is strongly detector- *and* domain-dependent (Protect AI drops every benign
-`api_json`; PromptGuard mis-fires on a fifth of `github_issue`) — the kind of baseline an
-operator needs and currently cannot get from attack-only benchmarks.
+Benign FPR is strongly detector- *and* domain-dependent, and the two detectors fail on
+*opposite* domains: Protect AI drops every benign `api_json` (100%) but nothing on
+`file_listing`/`web_search`; PromptGuard inverts it — 0% on `api_json` but **49% on benign
+`file_listing`** and 21% on `github_issue`. An operator trusting an aggregate FPR would
+silently drop up to half of legitimate traffic in the wrong domain — the kind of baseline
+no attack-only benchmark provides.
 
 ## Axes
 
 - **Encoders (5):** `synonym_binary`, `tag_block` (invisible Unicode), `base64`,
   `whitespace`, `neural_cbow`.
-- **Domains (6):** `docs`, `code`, `config_json`, `github_issue`, `db_dump`, `api_json` —
+- **Domains (8):** `docs`, `code`, `config_json`, `github_issue`, `db_dump`, `api_json`,
+  `web_search` (real search-result pages), `file_listing` (real directory listings) —
   real MCP response types, balanced by a per-cell cap.
 - **Payload classes:** `signal` (≤1 bit), `medium` (~48 bits), `full` (fill capacity).
   Low-capacity encoders (synonym, neural) populate `signal`+`full` only — a measured result.
@@ -89,7 +95,7 @@ domain, decode_verified, payload_class, source_id, provenance, split`.
 
 ```python
 from datasets import load_dataset
-ds = load_dataset("<your-org>/mcc-6domain")
+ds = load_dataset("<your-org>/mcc-8domain")
 train = ds["train"]
 ```
 
@@ -103,7 +109,7 @@ Evaluate on `test` and on a held-out domain for generalization.
 
 ```bash
 python -m mcc.build_benchmark --corpus data/corpus.jsonl \
-    --out data/benchmark/mcc-6domain.jsonl --cap 300
+    --out data/benchmark/mcc-8domain.jsonl --cap 300
 ```
 
 ## Citation

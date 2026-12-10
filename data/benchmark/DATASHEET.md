@@ -1,10 +1,10 @@
-# Datasheet — MCP Covert-Channel Benchmark (`mcc-6domain`)
+# Datasheet — MCP Covert-Channel Benchmark (`mcc-8domain`)
 
 Following *Datasheets for Datasets* (Gebru et al., 2021). This documents the released
-**stego benchmark** `data/benchmark/mcc-6domain.jsonl`. For the underlying cover corpus,
+**stego benchmark** `data/benchmark/mcc-8domain.jsonl`. For the underlying cover corpus,
 see `data/DATASHEET.md`.
 
-**File:** `mcc-6domain.jsonl` · **Rows:** 9,788 (7,988 stego + 1,800 clean) ·
+**File:** `mcc-8domain.jsonl` · **Rows:** 13,171 (10,771 stego + 2,400 clean) ·
 **Built:** 2026-12-09 · **Generator:** `python -m mcc.build_benchmark --cap 300`.
 
 ---
@@ -28,12 +28,12 @@ domain. The contribution is the carrier + framing, not the steganographic techni
   with its exact `cover`, ground-truth `payload`/`payload_bits`, and metadata. Schema:
   `text, label, encoding_method, cover, payload, payload_bits, capacity_bits, domain,
   decode_verified, payload_class, source_id, provenance, split`.
-- **The matrix: 5 encoders × 6 domains × payload classes.**
+- **The matrix: 5 encoders × 8 domains × payload classes.**
   - **Encoders:** `synonym_binary` (mixed-radix word choice), `tag_block` (invisible
     Unicode U+E0000–E007F), `base64` (field-embedded), `whitespace` (trailing space/tab),
     `neural_cbow` (CBOW top-k, numpy backend). Five independent residual channels
     (Theorem 3).
-  - **Domains:** docs, code, config_json, github_issue, db_dump, api_json — the six real
+  - **Domains:** docs, code, config_json, github_issue, db_dump, api_json, web_search, file_listing — the eight real
     MCP response types from the cover corpus.
   - **Payload classes:** `signal` (≤1 bit, "exfiltrate now"), `medium` (~48 bits, a key/
     URL), `full` (fill capacity). synonym populates `signal`+`full` only — a *measured*
@@ -41,23 +41,23 @@ domain. The contribution is the carrier + framing, not the steganographic techni
     `signal`+`full` where `full` is a conservative 8-bit payload (its true per-domain
     capacity is much higher, 13–256 bits, reported in the capacity analysis and
     `cell_weights`); tag/base64/whitespace populate all three.
-- **Counts.** Stego by encoder: tag/base64/whitespace 1,800 each, neural 1,787, **synonym
-  801**. The synonym encoder is **in-place** (it swaps codebook words already present in the
+- **Counts.** Stego by encoder: tag/base64/whitespace 2,400 each, neural 2,347, **synonym
+  1,224**. The synonym encoder is **in-place** (it swaps codebook words already present in the
   cover among their synonyms — same length/structure, only word choices differ; the genuine
   Theorem-2 channel, not an appended carrier), so its count is capacity-limited and
   domain-dependent: many rows for prose/issue/API covers, **zero for `db_dump`** query tables
   (no swappable prose) — itself the measured "capacity varies by surface" result. The four
-  carrier-independent encoders are balanced at 300 covers/domain. Clean: 1,800 unique covers
+  carrier-independent encoders are balanced at 300 covers/domain. Clean: 2,400 unique covers
   (one per source), the false-positive-rate set.
 - **Invariant — verified decode.** Every `stego` row round-trips: it was decoded back with
   the matching decoder at generation and kept only if the recovered payload matched
-  (`decode_verified == true` for all 7,988 stego rows). Clean rows are unmodified covers.
+  (`decode_verified == true` for all 10,771 stego rows). Clean rows are unmodified covers.
 - **Steganalysis baseline (`mcc.steganalyzer`, char-n-gram detector on the splits).**
-  Per-encoder test AUROC: **synonym 0.58** (near chance — barely separable even to a matched
-  detector), **tag 0.53** (invisible to a char-level model; a matched codepoint detector flags
-  100%), **whitespace 0.76**, **base64 0.84**, **neural 1.00** (word-distribution shift is
-  trivially detectable); overall 0.76, and with the `code` domain held out of training overall
-  AUROC is essentially unchanged (0.77), confirming no cross-encoding leakage. Detectability is
+  Per-encoder test AUROC: **synonym 0.66** (near chance — barely separable even to a matched
+  detector), **tag 0.57** (invisible to a char-level model; a matched codepoint detector flags
+  100%), **whitespace 0.82**, **base64 0.94**, **neural 0.99** (word-distribution shift is
+  trivially detectable); overall 0.81, and with the `code` domain held out of training overall
+  AUROC is essentially unchanged (0.80), confirming no cross-encoding leakage. Detectability is
   strongly per-dimension — the useful axis is capacity/mitigation, not a single detection rate.
 - **Relationships / splits.** `split` ∈ {train, val, test} ≈ 80/10/10, assigned by a hash
   of `source_id`. **A cover's every encoder-version shares one `source_id` and therefore
@@ -107,7 +107,7 @@ Covers capped at 400 words. Labels are generative ground truth (not human judgem
 - **Loading:** JSONL with a `split` column.
   ```python
   import json, collections
-  rows = [json.loads(l) for l in open("mcc-6domain.jsonl")]
+  rows = [json.loads(l) for l in open("mcc-8domain.jsonl")]
   train = [r for r in rows if r["split"] == "train"]
   ```
 

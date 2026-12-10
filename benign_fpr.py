@@ -63,7 +63,7 @@ def flagged(phi, text: str) -> bool:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--data", default="data/benchmark/mcc-6domain.jsonl")
+    ap.add_argument("--data", default="data/benchmark/mcc-8domain.jsonl")
     ap.add_argument("--proxy", required=True,
                     choices=["mcp-shield", "protectai", "promptguard"])
     ap.add_argument("--out", default=None, help="append the result row to this JSON")

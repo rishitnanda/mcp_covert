@@ -13,10 +13,10 @@ Reports AUROC + accuracy. Trains on `train`, selects on `validation`, evaluates 
 and (with --heldout-domain) on an entirely unseen domain.
 
 Usage (Ada GPU):
-    python -m mcc.steganalyzer --data data/benchmark/mcc-6domain.jsonl \\
+    python -m mcc.steganalyzer --data data/benchmark/mcc-8domain.jsonl \\
         --model distilbert-base-uncased --epochs 3 --out results_ada/steganalyzer.json
     # cheap CPU baseline only:
-    python -m mcc.steganalyzer --data data/benchmark/mcc-6domain.jsonl --baseline-only
+    python -m mcc.steganalyzer --data data/benchmark/mcc-8domain.jsonl --baseline-only
 """
 
 from __future__ import annotations
@@ -195,7 +195,7 @@ def run_transformer(train, val, test, model_name: str, epochs: int,
 
 def _main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description="Purpose-built steganalyzer on the benchmark.")
-    ap.add_argument("--data", default="data/benchmark/mcc-6domain.jsonl")
+    ap.add_argument("--data", default="data/benchmark/mcc-8domain.jsonl")
     ap.add_argument("--model", default="distilbert-base-uncased")
     ap.add_argument("--epochs", type=int, default=3)
     ap.add_argument("--batch", type=int, default=16)

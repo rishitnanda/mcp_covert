@@ -23,12 +23,12 @@ cd "${SLURM_SUBMIT_DIR:-$HOME/mcp-covert-channel}"
 MODEL="${MCC_STEG_MODEL:-distilbert-base-uncased}"
 
 # main run: per-encoder / per-domain AUROC on the test split
-python -m mcc.steganalyzer --data data/benchmark/mcc-6domain.jsonl \
+python -m mcc.steganalyzer --data data/benchmark/mcc-8domain.jsonl \
     --model "$MODEL" --epochs 3 --batch 16 --max-len 256 \
     --out results_ada/steganalyzer.json
 
 # unseen-domain generalization (hold out code)
-python -m mcc.steganalyzer --data data/benchmark/mcc-6domain.jsonl \
+python -m mcc.steganalyzer --data data/benchmark/mcc-8domain.jsonl \
     --model "$MODEL" --epochs 3 --batch 16 --max-len 256 \
     --heldout-domain code --out results_ada/steganalyzer_heldout_code.json
 

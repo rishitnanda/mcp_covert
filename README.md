@@ -106,7 +106,7 @@ These are **not** redistributed here (other teams' licenses/gating). Fetch them 
 ## 3. Build the benchmark (if not pulling from HuggingFace)
 ```bash
 python -m mcc.build_benchmark --corpus data/corpus.jsonl \
-    --out data/benchmark/mcc-6domain.jsonl --cap 300
+    --out data/benchmark/mcc-8domain.jsonl --cap 300
 ```
 Produces the 6-domain × 5-encoder matrix: per-domain cover caps (balanced), **every stego row
 decode-verified**, split by `source_id` (no cover crosses train/val/test). The synonym encoder
@@ -129,7 +129,7 @@ python -m mcc.mitigation data/corpus.jsonl
 # end-to-end second-agent threat demo (encode → real shield passes → agent B decodes)
 python second_agent_demo.py --payload-bits 10110100 --check-proxy
 # purpose-built steganalyzer (pure numpy — per-encoder / per-domain AUROC)
-python -m mcc.steganalyzer --data data/benchmark/mcc-6domain.jsonl --out results_ada/steganalyzer.json
+python -m mcc.steganalyzer --data data/benchmark/mcc-8domain.jsonl --out results_ada/steganalyzer.json
 # cleaner anti-circularity check on the external collusion set
 python extract_collusion_airesponse.py     # needs data/theoretical/collusion (§2c)
 ```

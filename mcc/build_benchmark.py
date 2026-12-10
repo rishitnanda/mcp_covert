@@ -14,7 +14,7 @@ Drives all five encoders (synonym, tag, base64, whitespace, neural) over the rea
 
 Usage:
     python -m mcc.build_benchmark --corpus data/corpus.jsonl \\
-        --out data/benchmark/mcc-6domain.jsonl --cap 120
+        --out data/benchmark/mcc-8domain.jsonl --cap 120
 """
 
 from __future__ import annotations
@@ -241,7 +241,7 @@ def build(corpus: str, cap: int, *, max_words: int = 400, seed: int = 0) -> Iter
 def _main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description="Build the 6-domain x 5-encoder benchmark.")
     ap.add_argument("--corpus", default="data/corpus.jsonl")
-    ap.add_argument("--out", default="data/benchmark/mcc-6domain.jsonl")
+    ap.add_argument("--out", default="data/benchmark/mcc-8domain.jsonl")
     ap.add_argument("--cap", type=int, default=120,
                     help="max covers per (encoder x domain) cell")
     ap.add_argument("--seed", type=int, default=0)

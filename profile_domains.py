@@ -33,6 +33,12 @@ def fine_domain(rec: dict) -> str:
 
     ext = os.path.splitext(path)[1]
 
+    # web-search tool results (prose-rich result snippets)
+    if "web_search" in tool or "search" in tool:
+        return "web_search"
+    # filesystem directory listings (terse, structured)
+    if "list_directory" in tool or "listdir" in tool or "list_dir" in tool:
+        return "file_listing"
     # issue/PR-shaped content (rare in a file-read corpus, but check)
     if "issue" in tool or "issue" in method or "pull" in tool:
         return "github_issue"

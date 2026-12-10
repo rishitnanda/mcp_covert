@@ -46,7 +46,7 @@ data/corpus_issues.jsonl
 data/corpus_db.jsonl
 data/corpus_api.jsonl
 data/corpus_pilot.jsonl
-data/benchmark/mcc-6domain.jsonl
+data/benchmark/mcc-8domain.jsonl
 data/benchmark/release/*.jsonl
 data/benchmark/mcc-encoder/*.jsonl
 data/benchmark/mcc-harvest-encoded/*.jsonl
