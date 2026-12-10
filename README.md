@@ -30,7 +30,7 @@ docs/                    research notes, results, datasheets context, the divers
   stego_datasets.md        external stego datasets + how to get them
 data/
   README.md                data layout + regeneration
-  DATASHEET.md             corpus datasheet (Gebru et al.)
+  DATASHEET.md             corpus datasheet
   codebooks/ defenses/     synonym codebooks, proxy configs (small, tracked)
   benchmark/
     DATASHEET.md           benchmark datasheet
@@ -95,9 +95,9 @@ These are **not** redistributed here (other teams' licenses/gating). Fetch them 
 
 | dataset | source | how |
 |---|---|---|
-| Stego Collusion Detection v3 (Mathew et al., arXiv:2410.03768) | [HuggingFace](https://huggingface.co/datasets/Complementarity/steganographic-collusion-detection) | `hf download Complementarity/steganographic-collusion-detection --repo-type dataset --local-dir data/theoretical/collusion` |
+| Stego Collusion Detection v3 | [HuggingFace](https://huggingface.co/datasets/Complementarity/steganographic-collusion-detection) | `hf download Complementarity/steganographic-collusion-detection --repo-type dataset --local-dir data/theoretical/collusion` |
 | StegoBench (gated) | [HuggingFace](https://huggingface.co/datasets/Poseidon-Research/stego-bench) | request access, then `hf download Poseidon-Research/stego-bench --repo-type dataset --local-dir data/theoretical/stegobench` |
-| LLM-Seeds (arXiv:2606.09135) | [GitHub](https://github.com/UzL-ITS/Hidden-Communication-via-LLM-Seeds) | `git clone https://github.com/UzL-ITS/Hidden-Communication-via-LLM-Seeds data/theoretical/llm-seeds/repo` |
+| LLM-Seeds | [GitHub](https://github.com/UzL-ITS/Hidden-Communication-via-LLM-Seeds) | `git clone https://github.com/UzL-ITS/Hidden-Communication-via-LLM-Seeds data/theoretical/llm-seeds/repo` |
 
 `python download_public_datasets.py` automates the public ones.
 
@@ -157,9 +157,3 @@ python -m pytest -q            # 95 passed, 3 skipped
 - **Per-domain capacity varies by surface**: docs 18.8 bits ≫ api_json 1.0.
 - **Steganalyzer**: in-place synonym ≈ 0.62 AUROC (near chance); char-level channels
   (base64/whitespace/neural) detectable; tag invisible to a generic detector.
-
-## Citation
-```
-Nanda, R. Is Protocol-Layer MCP Security Fundamentally Capped by the LLM as a Covert
-Channel? A Measured Characterization. (benchmark artifact: <HF_USER>/mcp-covert-channel)
-```
