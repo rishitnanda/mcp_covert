@@ -2,7 +2,7 @@
 
 A web-search MCP server (Brave, Tavily, etc.) returns a ranked list of result
 snippets as v(rho). We reproduce that surface from the **Hacker News Algolia search
-API** (free, no auth, built for high-volume app use — no aggressive throttling): for
+API** (free, no auth, built for high-volume app use, no aggressive throttling): for
 each of many distinct query terms we fetch the top story hits and format them exactly
 as a search tool returns them to the model (title, URL, snippet, metadata). Prose-rich,
 so this is a high-synonym-capacity carrier (contrast with the terse `file_listing`).

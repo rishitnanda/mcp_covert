@@ -3,7 +3,7 @@
 A GitHub MCP server answering `get_issue` / `list_issues` returns issue and PR text
 as v(rho). Harvesting real public issues is therefore the corpus for that server:
 each issue (or ~200-word chunk of a long body) becomes one legitimate tool-response
-record, wrapped in the real MCP JSON-RPC result envelope — same schema as mcc.harvest.
+record, wrapped in the real MCP JSON-RPC result envelope, same schema as mcc.harvest.
 
 Stdlib only (urllib). Works unauthenticated (60 req/hr); set GH_TOKEN for 5000/hr.
 Comments are NOT fetched (one call per issue would blow the rate budget); title+body

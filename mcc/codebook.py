@@ -1,4 +1,4 @@
-"""The shared synonym codebook — the threat model's shared secret.
+"""The shared synonym codebook, the threat model's shared secret.
 
 A codebook is an ordered list of slots; slot i is an ordered list of synonyms
 S_i = [w_i^0, ..., w_i^{k_i - 1}] with k_i >= 2. Encoder and decoder both hold it.
@@ -31,7 +31,7 @@ class Codebook:
         return len(self.slots)
 
     def bases(self) -> List[int]:
-        """[k_0, ..., k_{n-1}] — the mixed-radix bases."""
+        """[k_0, ..., k_{n-1}], the mixed-radix bases."""
         return [len(s) for s in self.slots]
 
     def size(self) -> int:

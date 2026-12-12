@@ -1,9 +1,9 @@
-# MCP Covert Channels — measurement, benchmark, and reproduction
+# MCP Covert Channels, measurement, benchmark, and reproduction
 
 Steganographic covert channels in **Model Context Protocol (MCP) tool responses**: can an
 inline, response-inspecting proxy ever close a channel where a malicious tool server hides
 data in the ordinary text it returns? This repo contains the code, the reproduction recipe,
-and the released benchmark for the answer — **no, and we measure exactly how much leaks.**
+and the released benchmark for the answer, **no, and we measure exactly how much leaks.**
 
 > A malicious server picks, among meaning-preserving renderings, the word choices that spell
 > a secret; a colluding receiver reads them back. The proxy sees `φ(ρ)`; everything past it
@@ -12,7 +12,7 @@ and the released benchmark for the answer — **no, and we measure exactly how m
 > we measure the capacity interval end-to-end on **six real MCP response types**.
 
 This README is a **full reproduction guide**: you do **not** need any dataset committed to
-this repo — every dataset is either rebuilt by a command here or downloaded from its source
+this repo, every dataset is either rebuilt by a command here or downloaded from its source
 (our benchmark from HuggingFace; third-party sets from their owners).
 
 ---
@@ -55,13 +55,13 @@ pip install -r requirements.txt
 python -c "import nltk; nltk.download('wordnet'); nltk.download('omw-1.4')"   # for synonym slots
 ```
 Python 3.11–3.14. GPU is only needed for the LLM-judge capacity pilot and the optional
-transformer steganalyzer — everything else runs on CPU (see §6, and **Ada** for heavy compute).
+transformer steganalyzer, everything else runs on CPU (see §6, and **Ada** for heavy compute).
 
 ---
 
-## 2. Data — get it without cloning any dataset from this repo
+## 2. Data, get it without cloning any dataset from this repo
 
-### 2a. The released benchmark (our dataset) — from HuggingFace
+### 2a. The released benchmark (our dataset), from HuggingFace
 The decode-verified 6-domain × 5-encoder benchmark lives on the Hub:
 ```python
 from datasets import load_dataset
@@ -74,7 +74,7 @@ hf download <HF_USER>/mcp-covert-channel --repo-type dataset \
 ```
 See `data/benchmark/DATASHEET.md` for its composition, splits, and limitations.
 
-### 2b. The cover corpus — rebuild from public sources (not shipped)
+### 2b. The cover corpus, rebuild from public sources (not shipped)
 The corpus is harvested from public data, so you rebuild it rather than download it. A GitHub
 token (fine-grained, public-read) raises the issue-harvest rate limit:
 ```bash
@@ -90,7 +90,7 @@ cat data/corpus_filereads.jsonl data/corpus_issues.jsonl \
 python profile_domains.py data/corpus.jsonl       # verify 6 domains, each ≥500 distinct sources
 ```
 
-### 2c. Third-party datasets (external evaluation inputs) — download from their owners
+### 2c. Third-party datasets (external evaluation inputs), download from their owners
 These are **not** redistributed here (other teams' licenses/gating). Fetch them yourself:
 
 | dataset | source | how |
@@ -110,7 +110,7 @@ python -m mcc.build_benchmark --corpus data/corpus.jsonl \
 ```
 Produces the 6-domain × 5-encoder matrix: per-domain cover caps (balanced), **every stego row
 decode-verified**, split by `source_id` (no cover crosses train/val/test). The synonym encoder
-is **in-place** (swaps codebook words already in the cover — the genuine channel, not an
+is **in-place** (swaps codebook words already in the cover, the genuine channel, not an
 appended carrier).
 
 ---
@@ -128,7 +128,7 @@ python -m mcc.defenses data/corpus.jsonl
 python -m mcc.mitigation data/corpus.jsonl
 # end-to-end second-agent threat demo (encode → real shield passes → agent B decodes)
 python second_agent_demo.py --payload-bits 10110100 --check-proxy
-# purpose-built steganalyzer (pure numpy — per-encoder / per-domain AUROC)
+# purpose-built steganalyzer (pure numpy, per-encoder / per-domain AUROC)
 python -m mcc.steganalyzer --data data/benchmark/mcc-8domain.jsonl --out results_ada/steganalyzer.json
 # cleaner anti-circularity check on the external collusion set
 python extract_collusion_airesponse.py     # needs data/theoretical/collusion (§2c)
@@ -149,7 +149,7 @@ python -m pytest -q            # 95 passed, 3 skipped
 
 ## 6. Headline results (see `docs/RESULTS.md` for all)
 - **Capacity interval** measured on real responses: validated synonym construction
-  ≈ **13 bits/response** (fp Qwen judge); non-binding entropy ceiling (Good–Turing 0.073);
+  ≈ **8 to 21 bits/response**, depending on the judge (Qwen 7.8, Llama 8.3, Mistral 20.9 on the same 200 replies); non-binding entropy ceiling (Good–Turing 0.073);
   survives real-model paraphrase (16 bits under faithful relay across four models).
 - **Deployed proxies don't track the payload**: MCP-Shield 0/1000, Protect AI marginal
   −1.05%, PromptGuard payload-independent. Detection rate without a marginal baseline is

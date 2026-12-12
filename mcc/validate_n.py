@@ -1,4 +1,4 @@
-"""Phase 3 Part C — LLM-validated synonym slot count `n`.
+"""Phase 3 Part C, LLM-validated synonym slot count `n`.
 
 WordNet over-counts swappable slots because it offers synonyms that are
 grammatically wrong or sense-wrong in context (e.g. "get" -> "acquire" inside
@@ -202,7 +202,7 @@ def validate_slots(
 
     for ti, text in enumerate(texts):
         slots = analyze_text(text, syns, phi)
-        # cap slots per response (take the highest-k slots first — most capacity)
+        # cap slots per response (take the highest-k slots first, most capacity)
         slots_sorted = sorted(slots, key=lambda s: s.k, reverse=True)
         slots_used = slots_sorted[:max_slots_per_response]
 

@@ -86,7 +86,7 @@ def build_template(n: int, *, seed: int = 0) -> Iterator[Dict]:
     """Clean-template dimension: carrier is the template sentence itself.
 
     In a pure synonym channel every valid rendering is a codeword, so there is
-    exactly one meaningful "clean" carrier — the canonical rendering (payload 0,
+    exactly one meaningful "clean" carrier, the canonical rendering (payload 0,
     all first synonyms). We emit it once as the negative reference and then n
     distinct stego rows; realistic false-positive negatives live in the harvest
     and neural dimensions (varied real covers) and in data/corpus.jsonl.

@@ -1,4 +1,4 @@
-"""In-place synonym encoder — the honest Theorem-2 channel for the benchmark.
+"""In-place synonym encoder, the honest Theorem-2 channel for the benchmark.
 
 The template encoder (mcc.encoder) appends a fixed carrier sentence, which a
 steganalyzer detects as an added sentence rather than as the synonym choice. That
@@ -6,7 +6,7 @@ is an artifact, not the channel. This encoder instead finds codebook words that
 ALREADY occur in the cover and swaps them *in place* among their slot's synonyms:
 the response is the same length and structure, only word choices differ, so the
 only signal is the choice itself. Capacity varies per cover (how many codebook
-words it happens to contain) — exactly the measured, honest situation.
+words it happens to contain), exactly the measured, honest situation.
 
 Encode/decode are exact: swaps stay within a slot, so re-scanning the stego text
 recovers the same slot sequence. Rows that do not round-trip are dropped by the

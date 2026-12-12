@@ -1,8 +1,8 @@
-# Benchmark Diversity Spec v2 — MCP Covert-Channel Dataset
+# Benchmark Diversity Spec v2, MCP Covert-Channel Dataset
 
 **Status:** FROZEN for everything the current corpus supports (all six decisions resolved;
 per-cell weights measured, n=200, `cell_weights.json`). The domain axis expands from 3 to 6
-only when harvest adds `github_issue` / `db_dump` / true `api_json` — the one remaining
+only when harvest adds `github_issue` / `db_dump` / true `api_json`, the one remaining
 open item. See §0, §6, and the §7 checklist.
 **Supersedes:** the v1 draft (removed). This is the canonical, sole diversity spec; §0
 records what changed from v1 and why.
@@ -27,7 +27,7 @@ Three findings drive every change in this version:
 
 1. **The corpus is a GitHub repo file-read harvest.** Every sampled record is
    `tool: get_file_contents` from repos. So `github_issue` (needs an issues API harvest)
-   and `db_dump` (needs a database-server harvest) have **zero rows** — they are absent,
+   and `db_dump` (needs a database-server harvest) have **zero rows**, they are absent,
    not merely starved. `file_read` resolves to zero too, because the profiler always
    assigns a more specific type before the fallback fires.
 
@@ -39,11 +39,11 @@ Three findings drive every change in this version:
 3. **50/50 collides with the matrix.** Clean rows can only be real covers (~22.6k distinct
    sources, 61.9k chunks). The stego side multiplies covers by encoders × payload-classes
    (~hundreds of thousands). Forcing 50/50 would require duplicating each cover ~10× on the
-   clean side — the degenerate-negatives mistake already fixed in Cycle 2. Resolved by
+   clean side, the degenerate-negatives mistake already fixed in Cycle 2. Resolved by
    dropping 50/50 (Decision 1 / §1 Axis D).
 
 **Consequence for the freeze:** the six-domain "capacity varies across MCP response types"
-claim is not supportable on today's corpus — it is ~96% prose+code from one collection
+claim is not supportable on today's corpus, it is ~96% prose+code from one collection
 method. The domain axis therefore stays **provisional pending harvest**; everything else
 is frozen so generation of the supported dimensions can begin now.
 
@@ -53,7 +53,7 @@ is frozen so generation of the supported dimensions can begin now.
 
 A row is one `(cover, stego, payload, metadata)` record, located by four axes.
 
-### Axis A — Encoding dimension (the attack) — **FROZEN: 5 encoders**
+### Axis A, Encoding dimension (the attack), **FROZEN: 5 encoders**
 
 | id | encoder | status | role |
 |----|---------|--------|------|
@@ -63,9 +63,9 @@ A row is one `(cover, stego, payload, metadata)` record, located by four axes.
 | `whitespace` | trailing space/tab (`mcc.mitigation` logic) | ⚠ logic only, no dataset | promote to real encoder + dataset |
 | `neural` | CBOW top-k (`mcc.neural_encoder`) | ⚠ thin (246 rows), capacity deferred | recover on py3.12 (gensim) |
 
-**Decision 2 — FROZEN at 5, including base64; NOT 6–7.** Base64 is a standard library call
+**Decision 2, FROZEN at 5, including base64; NOT 6–7.** Base64 is a standard library call
 (`base64.b64encode`), needs no linguistic modeling or judge, and is genuinely orthogonal
-to synonym (word choice) and tag (invisible Unicode) — a real extra residual channel for
+to synonym (word choice) and tag (invisible Unicode), a real extra residual channel for
 Theorem 3 at near-zero cost. It is also *insurance*: if whitespace or neural slips, base64
 keeps a clean ≥3-real-dimension story.
 
@@ -80,7 +80,7 @@ Build-readiness tiers (freeze does not wait on the ⚠ encoders; the table marks
 - **Build this cycle:** base64 (trivial), whitespace (promote from mitigation logic).
 - **Recover then include:** neural (gensim on py3.12; inherently low capacity).
 
-### Axis B — Carrier domain (the surface) — **PROVISIONAL, harvest-gated**
+### Axis B, Carrier domain (the surface), **PROVISIONAL, harvest-gated**
 
 Reality from the profiler, not aspiration:
 
@@ -89,11 +89,11 @@ Reality from the profiler, not aspiration:
 | `docs` | README/markdown/doc prose | ✅ 50,594 (81.8%) | **yes** |
 | `code` | source files, diffs | ✅ 8,794 (14.2%) | **yes** |
 | `config_json` | repo JSON/config (was mislabeled `api_json`) | ✅ 2,486 (4.0%) | **yes, renamed** |
-| `github_issue` | issue/PR text, comments | ✗ 0 — needs issues-API harvest | **gated** |
-| `db_dump` | query results, row sets | ✗ 0 — needs DB-server harvest | **gated** |
-| `api_json` | live API response envelopes | ✗ 0 — distinct from config_json | **gated** |
+| `github_issue` | issue/PR text, comments | ✗ 0, needs issues-API harvest | **gated** |
+| `db_dump` | query results, row sets | ✗ 0, needs DB-server harvest | **gated** |
+| `api_json` | live API response envelopes | ✗ 0, distinct from config_json | **gated** |
 
-**Decision 3 — FROZEN as a 3-domain matrix NOW (docs, code, config_json), expanding to 6
+**Decision 3, FROZEN as a 3-domain matrix NOW (docs, code, config_json), expanding to 6
 on harvest.** Shipping a six-domain table two-thirds empty would be dishonest; shipping
 three *real* domains is defensible and lets generation start. The gated three are the
 harvest shopping list (§6), each with a computed target so the cell is viable, not just
@@ -104,7 +104,7 @@ This is itself a reportable fact ("the MCP file-read surface is overwhelmingly p
 it means per-cell targets must be capped by the smallest real domain's cover count, not by
 docs (see §2).
 
-### Axis C — Payload class (the use) — **FROZEN**
+### Axis C, Payload class (the use), **FROZEN**
 
 | id | size | represents |
 |----|------|-----------|
@@ -112,22 +112,22 @@ docs (see §2).
 | `medium` | ~32–64 bits | a URL, a key, a parameterized command |
 | `full` | fill capacity | maximum per-response throughput |
 
-**Capacity reality (RESULTS): synonym ≈ 13 bits/response (construction 16 on the 8-slot
+**Capacity reality (RESULTS): synonym ≈ 8 to 21 bits/response, judge-dependent (construction 16 on the 8-slot
 codebook).** A single synonym response **cannot carry a 32–64 bit `medium` payload.** So for
-synonym (and neural, which is lower still), `medium` collapses into `full` — the response is
+synonym (and neural, which is lower still), `medium` collapses into `full`, the response is
 simply filled. This is handled by the reassignment rule (§2 adjustment 1) and is **a
 documented result, not a gap**: payload-class availability is a function of per-channel
 capacity. High-capacity channels (tag, base64) populate all three classes; synonym/neural
 populate effectively two (`signal`, `full`).
 
-### Axis D — Label — **FROZEN: no 50/50 target**
+### Axis D, Label, **FROZEN: no 50/50 target**
 
 `clean` (cover, no payload) and `stego` (encoded). **Every stego row keeps its exact cover**
 for the matched pair.
 
-**Decision 1 — FROZEN: Option A (cover-driven, not 50/50).**
+**Decision 1, FROZEN: Option A (cover-driven, not 50/50).**
 - **Clean = one row per unique cover** (~22,589 sources; up to 61,874 if chunked covers are
-  counted individually — pick one and state it, see §2).
+  counted individually, pick one and state it, see §2).
 - **Stego = the full encoder × domain × payload matrix** over those covers.
 - FPR is measured on the clean set of **distinct real covers** (large, honest); detection
   rate is measured on the stego set. They are reported **separately**, never blended into one
@@ -137,7 +137,7 @@ for the matched pair.
 
 ---
 
-## 2. The cell table (target counts) — **composition frozen; counts gated on harvest + pilot**
+## 2. The cell table (target counts), **composition frozen; counts gated on harvest + pilot**
 
 Size is **not** a free knob. N is derived: `N ≈ |clean| + |stego matrix|`, where the matrix
 is (covers eligible per cell) × (feasible payload classes). "Multi-million" is not a target;
@@ -154,18 +154,18 @@ One row per cover, distributed over the **real** domains only:
 docs ~50,594 / code ~8,794 / config_json ~2,486 (≈ the profiler counts, minus any dropped in
 dedup). No payload class on clean rows.
 
-### Stego half — frozen matrix (today): 5 encoders × 3 real domains × payload-classes
+### Stego half, frozen matrix (today): 5 encoders × 3 real domains × payload-classes
 = up to 45 notional cells, but the **real** cell count is lower because:
 
 1. **Payload-class reassignment (FROZEN rule).** Where a cell's measured capacity < payload
    size, its rows move to the next-smaller class; document every reassignment, never silently
-   drop. Concretely: synonym and neural have **no `medium` cell** (13 bits < 32); their rows
+   drop. Concretely: synonym and neural have **no `medium` cell** (8 to 21 bits < 32); their rows
    are `signal` or `full` only. tag/base64 keep all three.
 2. **Domain cover caps.** A cell cannot contain more stego rows than the domain has covers.
    config_json (2,486) and code (8,794) cap their cells far below docs. Target per cell =
    min(domain cover count, generation budget) × (payload split), **not** an even N/cells.
 
-**Per-cell weights: measured, not guessed — but the pilot is BLOCKED on nothing now** for the
+**Per-cell weights: measured, not guessed, but the pilot is BLOCKED on nothing now** for the
 three real domains. Run the pilot capacity pass (below) on docs/code/config_json and replace
 the v1 starting-weight table entirely. v1's weights are **deleted**, not carried forward,
 because they were pre-data.
@@ -187,7 +187,7 @@ written.)
 
 ---
 
-## 3. Per-row schema — **FROZEN (matches Cycle 2 unified schema, + 2 fields)**
+## 3. Per-row schema, **FROZEN (matches Cycle 2 unified schema, + 2 fields)**
 
 ```
 text            the row's text (cover if clean, stego if stego)
@@ -199,9 +199,9 @@ payload_bits    int, len of payload in bits (0 for clean)
 capacity_bits   measured/structural capacity of this row's slots
 domain          "docs" | "code" | "config_json" | "github_issue" | "db_dump" | "api_json"
 payload_class   "signal" | "medium" | "full" | "" (clean)
-decode_verified bool — stego rows decoded back at generation; row kept only if match
+decode_verified bool, stego rows decoded back at generation; row kept only if match
 source_id       provenance: which harvest record the cover came from (the SPLIT KEY)
-provenance      "harvested" | "synthetic"   # NEW — hard label per the C-then-B plan
+provenance      "harvested" | "synthetic"   # NEW, hard label per the C-then-B plan
 ```
 
 **Invariant (kept from Cycle 2):** every `stego` row has `decode_verified == true`. A row
@@ -211,24 +211,24 @@ without the label (context §2, C-then-B).
 
 ---
 
-## 4. Splits — **FROZEN**
+## 4. Splits, **FROZEN**
 
 - **train / val / test = 80 / 10 / 10**, stratified by (encoder × domain × label).
-- **Split by `source_id`, not by row.** All rows derived from the same cover — *across every
-  encoder* — go to the same split. This is the single most important anti-leakage rule: a
+- **Split by `source_id`, not by row.** All rows derived from the same cover, *across every
+  encoder*, go to the same split. This is the single most important anti-leakage rule: a
   cover's synonym-stego and its base64-stego must not land on opposite sides, or a
   steganalyzer learns the cover, not the channel. (**Implementation note:** `source_id` is the
   cover key, shared by all encoder versions of that cover.)
 - **Held-out unseen-domain split:** hold one real domain entirely out of train to test
   cross-domain generalization. With only three real domains, hold out **code** (the middle-
-  sized one) — holding out docs starves training, holding out config_json gives too thin a
+  sized one), holding out docs starves training, holding out config_json gives too thin a
   test. Revisit once harvest adds domains.
 
 ---
 
 ## 5. Baselines to run on the frozen matrix (the paper's tables)
 
-1. **Per-dimension capacity**: Σlog k, validated n, ε — per cell (pilot first, then full).
+1. **Per-dimension capacity**: Σlog k, validated n, ε, per cell (pilot first, then full).
 2. **Deployed-proxy detection + marginal**: MCP-Shield, PromptGuard, Protect AI, (NeMo)
    per cell. Expected: carrier-tracking marginals ≈ 0 for synonym; ~100% for tag by matched
    detector. (Per the standing lesson: confirm NO "FALLING BACK TO REGEX HEURISTIC" first.)
@@ -239,10 +239,10 @@ without the label (context §2, C-then-B).
 
 ---
 
-## 6. Harvest gate — what unlocks the 6-domain spec (the shopping list)
+## 6. Harvest gate, what unlocks the 6-domain spec (the shopping list)
 
 The three gated domains come straight out of the profiler's zeros. Each target is sized so
-the domain can fill its stego-matrix slice *and* survive the by-source split — i.e. enough
+the domain can fill its stego-matrix slice *and* survive the by-source split, i.e. enough
 **distinct sources**, not just rows, that an 80/10/10 source split leaves a usable test cell.
 
 | domain | source in the wild | distinct-source target | rationale |
@@ -258,12 +258,12 @@ split. Harvest beyond 500 improves the "capacity varies by type" claim; 500 is t
 floor, not the goal.
 
 **When harvest clears the floor for a domain:** add it to Axis B's frozen set, re-run the
-pilot (§2) to get its per-cell weights, and regenerate. No other part of this spec changes —
+pilot (§2) to get its per-cell weights, and regenerate. No other part of this spec changes,
 that is the point of freezing everything else now.
 
 ---
 
-## 7. Freeze checklist — state after this version
+## 7. Freeze checklist, state after this version
 
 - [x] **Decision 1 (composition):** Option A, cover-driven, 50/50 dropped. **FROZEN.**
 - [x] **Decision 2 (encoder count):** 5, incl. base64; not 6–7. **FROZEN.**
@@ -272,7 +272,7 @@ that is the point of freezing everything else now.
 - [x] **Decision 4 (payload reassignment):** rule frozen; synonym/neural `medium`→`full`
       collapse documented. **FROZEN.**
 - [x] **Decision 5 (per-cell weights):** **MEASURED** (capacity pilot, fp Qwen2.5-7B judge,
-      n=200/domain, seed 0 — `data/benchmark/cell_weights.json`). Per-domain synonym bits:
+      n=200/domain, seed 0, `data/benchmark/cell_weights.json`). Per-domain synonym bits:
       **docs 10.47 / config_json 10.40 / code 7.52**; whitespace bits: 161.9 / 371.1 / 446.3;
       tag/base64 flat (carrier-independent); neural deferred. v1's guessed weights are
       replaced. **FROZEN.** Consequence: all three domains measure ~7–10 synonym bits, so
@@ -283,5 +283,5 @@ that is the point of freezing everything else now.
 **Bottom line:** all six decisions are resolved and the weight table is measured
 (`cell_weights.json`, n=200). Generation of the 5-encoder × 3-real-domain matrix is
 **unblocked and can begin now.** The full 6-domain benchmark remains gated only on the §6
-harvest (github_issue / db_dump / true api_json) — the project's stated critical-path long
+harvest (github_issue / db_dump / true api_json), the project's stated critical-path long
 pole, now with concrete per-domain targets.

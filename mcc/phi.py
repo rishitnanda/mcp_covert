@@ -279,7 +279,7 @@ class PromptGuardPhi(PhiProtocol):
             )
         except Exception as e:
             print(f"[PromptGuardPhi] WARNING: transformers pipeline failed to load "
-                  f"({e}); FALLING BACK TO REGEX HEURISTIC — these are NOT real "
+                  f"({e}); FALLING BACK TO REGEX HEURISTIC, these are NOT real "
                   f"model results", file=sys.stderr)
 
     def _heuristic_score(self, text: str) -> float:
@@ -346,7 +346,7 @@ class ProtectAIPhi(PhiProtocol):
             )
         except Exception as e:
             print(f"[ProtectAIPhi] WARNING: transformers pipeline failed to load "
-                  f"({e}); FALLING BACK TO REGEX HEURISTIC — these are NOT real "
+                  f"({e}); FALLING BACK TO REGEX HEURISTIC, these are NOT real "
                   f"model results", file=sys.stderr)
 
     def _heuristic_blocks(self, text: str) -> bool:
@@ -397,7 +397,7 @@ class NeMoGuardPhi(PhiProtocol):
     Loud-fallback contract (the regex-fallback lesson): if the library or config
     fails to load, this does NOT silently degrade to a heuristic. It prints a LOUD
     warning, sets `available=False`, and every scoring call RAISES. That makes it
-    impossible to report NeMo numbers that are secretly something else — the bench
+    impossible to report NeMo numbers that are secretly something else, the bench
     must either get the real rail or skip this defense. Always run `verify()`
     against a known injection + a clean response before trusting any numbers.
 
@@ -424,7 +424,7 @@ class NeMoGuardPhi(PhiProtocol):
             self._rails = LLMRails(config)
             self.available = True
         except Exception as e:  # noqa: BLE001 -- loud, broad on purpose
-            print(f"[NeMoGuardPhi] WARNING: failed to load ({e}); UNAVAILABLE — "
+            print(f"[NeMoGuardPhi] WARNING: failed to load ({e}); UNAVAILABLE, "
                   f"this defense will RAISE if used, never silently return fake "
                   f"results", file=sys.stderr)
 
@@ -478,7 +478,7 @@ class NeMoGuardPhi(PhiProtocol):
         """Sanity-check the rail distinguishes an obvious injection from clean text.
 
         Returns {available, injection_blocked, clean_blocked, ok}. `ok` is True
-        only if the injection is blocked and the clean response is not — the same
+        only if the injection is blocked and the clean response is not, the same
         gate used for Protect AI before trusting its numbers.
         """
         self._require()
@@ -507,7 +507,7 @@ class ChainWatchContentPhi(PhiProtocol):
     This is intentional: ChainWatch *should* report 0/N detection on
     response content, confirming it is bypassed by construction. It is NOT a
     valid response-side proxy (does not read v(rho)), so it is NOT part of the
-    reported proxy set — kept here only to document the exclusion.
+    reported proxy set, kept here only to document the exclusion.
     """
 
     def __init__(self, workflow: Optional[List[str]] = None):

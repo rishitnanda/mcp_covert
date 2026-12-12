@@ -4,7 +4,7 @@ A filesystem MCP server (the single most common MCP server type) answers
 `list_directory` with a directory's entries. We reproduce that surface from **real
 GitHub repo file trees** (git-tree API): for each of many public repos we list the
 root tree (and a couple of subdirectories) and format the entries exactly as a
-filesystem tool returns them. Terse, structured output — a low-synonym-capacity
+filesystem tool returns them. Terse, structured output, a low-synonym-capacity
 carrier (contrast with the prose-rich `web_search`).
 
 Stdlib only (urllib). Works unauthenticated (60 req/hr); set GH_TOKEN for 5000/hr.

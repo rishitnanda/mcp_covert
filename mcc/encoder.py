@@ -1,4 +1,4 @@
-"""Encoder — the Theorem 2 construction, template variant.
+"""Encoder, the Theorem 2 construction, template variant.
 
 A template is a str.format-style string referencing each slot index exactly once:
 

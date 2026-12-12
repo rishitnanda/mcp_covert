@@ -28,7 +28,7 @@ configs:
 # MCP Covert-Channel Benchmark (`mcc-8domain`)
 
 The first steganographic covert-channel benchmark on the **Model Context Protocol (MCP)
-tool-response surface** — the text an MCP tool server returns in `result.content[*].text`.
+tool-response surface**, the text an MCP tool server returns in `result.content[*].text`.
 Each row is a tool response labelled `stego` or `clean`, with ground-truth payload and its
 exact cover, so you can measure whether a response-side proxy or steganalyzer separates
 hidden-payload responses from ordinary ones.
@@ -44,7 +44,7 @@ See [`DATASHEET.md`](DATASHEET.md) for the full *Datasheets for Datasets* docume
 
 Linguistic-steganography datasets (StegoBench) and agentic covert-channel sets (StegoMemory)
 exist on general or other surfaces, and MCP *attack* benchmarks (MCP Security Bench,
-MCPSecBench) exist for poisoning/injection — but none targets **steganography on the MCP
+MCPSecBench) exist for poisoning/injection, but none targets **steganography on the MCP
 tool-response carrier** across real response types with a proxy-detectability framing. The
 contribution is the carrier and framing; the encoding techniques are standard.
 
@@ -71,9 +71,9 @@ detectors over these covers:
 
 Benign FPR is strongly detector- *and* domain-dependent, and the two detectors fail on
 *opposite* domains: Protect AI drops every benign `api_json` (100%) but nothing on
-`file_listing`/`web_search`; PromptGuard inverts it — 0% on `api_json` but **49% on benign
+`file_listing`/`web_search`; PromptGuard inverts it, 0% on `api_json` but **49% on benign
 `file_listing`** and 21% on `github_issue`. An operator trusting an aggregate FPR would
-silently drop up to half of legitimate traffic in the wrong domain — the kind of baseline
+silently drop up to half of legitimate traffic in the wrong domain, the kind of baseline
 no attack-only benchmark provides.
 
 ## Axes
@@ -81,10 +81,10 @@ no attack-only benchmark provides.
 - **Encoders (5):** `synonym_binary`, `tag_block` (invisible Unicode), `base64`,
   `whitespace`, `neural_cbow`.
 - **Domains (8):** `docs`, `code`, `config_json`, `github_issue`, `db_dump`, `api_json`,
-  `web_search` (real search-result pages), `file_listing` (real directory listings) —
+  `web_search` (real search-result pages), `file_listing` (real directory listings),
   real MCP response types, balanced by a per-cell cap.
 - **Payload classes:** `signal` (≤1 bit), `medium` (~48 bits), `full` (fill capacity).
-  Low-capacity encoders (synonym, neural) populate `signal`+`full` only — a measured result.
+  Low-capacity encoders (synonym, neural) populate `signal`+`full` only, a measured result.
 
 ## Schema
 

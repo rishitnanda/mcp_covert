@@ -2,7 +2,7 @@
 #
 # The main model is a LOCAL Hugging Face model (registered in config.py as the
 # engine `hf_pipeline_local`), so this runs on Ada with the same model paths used
-# for the ε / validated-n runs — no API key, no external service. Set the model
+# for the ε / validated-n runs, no API key, no external service. Set the model
 # path via the MCC_NEMO_MODEL environment variable (see config.py).
 #
 # The single active rail is `self check output`: for each candidate tool response

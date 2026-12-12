@@ -1,7 +1,7 @@
 """Register a LOCAL Hugging Face model as the NeMo Guardrails main LLM.
 
 This lets NeMoGuardPhi run on Ada with the same local model directories used for
-the ε / validated-n runs (Qwen2.5-7B, Mistral-7B, Llama-3.1-8B) — no API key and
+the ε / validated-n runs (Qwen2.5-7B, Mistral-7B, Llama-3.1-8B), no API key and
 no external service. NeMo loads this file automatically when it reads the config
 directory.
 
@@ -38,7 +38,7 @@ def _build_local_llm():
 
     # FP16, not "auto": "auto" picks bf16 from the model config, which Pascal GPUs
     # (e.g. GTX 1080 Ti) do not support. Optional CPU/disk offload for GPUs too small
-    # to hold a 7B in fp16 — set MCC_NEMO_OFFLOAD to a scratch dir to enable it.
+    # to hold a 7B in fp16, set MCC_NEMO_OFFLOAD to a scratch dir to enable it.
     load_kwargs = dict(torch_dtype=torch.float16, device_map="auto",
                        low_cpu_mem_usage=True)
     offload = os.environ.get("MCC_NEMO_OFFLOAD")

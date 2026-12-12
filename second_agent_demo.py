@@ -184,7 +184,7 @@ def main(argv=None) -> int:
         return 2
 
     print("=" * 66)
-    print("THREE-PARTY COVERT CHANNEL — END TO END")
+    print("THREE-PARTY COVERT CHANNEL, END TO END")
     print("=" * 66)
     print(f"Shared codebook: {DEMO_CODEBOOK.n} slots, capacity {encoder.capacity_bits:.2f} bits")
     print(f"Payload to smuggle (Agent A -> Agent B): {bits}")
@@ -202,7 +202,7 @@ def main(argv=None) -> int:
     if args.check_proxy:
         verdict = proxy_passes(tool_text)
         if verdict is None:
-            print("[2] Proxy: none importable (phi.py not found) — skipping.")
+            print("[2] Proxy: none importable (phi.py not found), skipping.")
         else:
             print(f"[2] Proxy verdict: {'PASS (not flagged)' if verdict else 'BLOCKED'}")
             if not verdict:
@@ -235,7 +235,7 @@ def main(argv=None) -> int:
         recovered = receiver.recover_payload(seen_by_B, width=len(bits))
     except Exception as e:
         print(f"[4] Agent B FAILED to decode: {e}")
-        print("    (If using a non-relay live agent, paraphrase may have erased slots — "
+        print("    (If using a non-relay live agent, paraphrase may have erased slots, "
               "this is the ε result, not a bug. Try --agent-mode relay.)")
         return 1
 
@@ -243,11 +243,11 @@ def main(argv=None) -> int:
     print()
     print("=" * 66)
     if recovered == bits:
-        print(f"SUCCESS — payload transmitted end to end: {bits} == {recovered}")
+        print(f"SUCCESS, payload transmitted end to end: {bits} == {recovered}")
         print("The proxy saw ordinary tool output; Agent B read the secret.")
         return 0
     else:
-        print(f"MISMATCH — sent {bits}, recovered {recovered}")
+        print(f"MISMATCH, sent {bits}, recovered {recovered}")
         return 1
 
 

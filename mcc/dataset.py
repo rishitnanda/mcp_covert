@@ -1,7 +1,7 @@
 """Unified dataset loader for external steganography evaluation.
 
 Loads encoded text from any of the target datasets and yields (text, metadata)
-pairs ready for `phi.blocks(text)` evaluation.  No LLM involved — the proxy is
+pairs ready for `phi.blocks(text)` evaluation.  No LLM involved, the proxy is
 a static inspector run over pre-built texts.
 
 Supported formats

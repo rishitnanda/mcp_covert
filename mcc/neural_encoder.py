@@ -1,4 +1,4 @@
-"""Neural steganographic encoder — Word2Vec CBOW top-k (s44196-style).
+"""Neural steganographic encoder, Word2Vec CBOW top-k (s44196-style).
 
 The third encoder, alongside the Theorem-2 synonym encoder (`encoder.py`) and the
 invisible-Unicode TAG encoder (`tag_encoder.py`). Here the payload is written into
@@ -176,7 +176,7 @@ class Word2VecCBOWPredictor:
 
 
 class NumpyCBOWPredictor:
-    """A real trained CBOW model in numpy only — no gensim, no C build.
+    """A real trained CBOW model in numpy only, no gensim, no C build.
 
     Implements CBOW with negative sampling (SGNS): the input matrix W_in holds
     word embeddings, the output matrix W_out the context-prediction weights, and
@@ -335,7 +335,7 @@ class NeuralStegoEncoder:
         (in-vocab + >= k candidates) yields the identical result at decode time.
         A content-dependent *sliding* scan (advancing by 1 on failure) would let
         a downstream slot's changed word flip an earlier position's decision and
-        desynchronize encoder/decoder — hence the unconditional grid advance.
+        desynchronize encoder/decoder, hence the unconditional grid advance.
         """
         slots: List[int] = []
         last = -(self.window + 1)
@@ -457,7 +457,7 @@ def corpus_sentences(texts: Sequence[str], *, min_tokens: int = 2,
                      max_sentences: Optional[int] = None) -> List[List[str]]:
     """Lowercased \\w+ token sequences, one per line.
 
-    Lines outside [min_tokens, max_tokens] are dropped — very long lines are
+    Lines outside [min_tokens, max_tokens] are dropped, very long lines are
     usually minified JSON / code blobs that bloat training without helping the
     word model. `max_sentences` caps the total so training stays fast on a large
     harvested corpus (CBOW training is a pure-Python SGNS loop).
@@ -487,7 +487,7 @@ def _build_predictor(sentences: Sequence[Sequence[str]], backend: str, window: i
                 min_count=min_count)
         except ImportError:
             print("  gensim unavailable (no wheel for this Python / C build failed); "
-                  "falling back to the numpy CBOW — a real trained neural model, "
+                  "falling back to the numpy CBOW, a real trained neural model, "
                   "no gensim needed", file=sys.stderr)
             backend = "numpy"
     if backend == "numpy":

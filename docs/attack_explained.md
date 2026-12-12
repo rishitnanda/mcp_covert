@@ -2,7 +2,7 @@
 
 A plain, end-to-end walkthrough of the MCP synonym covert channel: what the attack
 looks like, why "slots" are the capacity, and how the LLM judge fits. This consolidates
-pieces scattered across the formal/measurement docs into one intuitive reference —
+pieces scattered across the formal/measurement docs into one intuitive reference,
 useful for explaining the work and for the paper's introduction.
 
 ---
@@ -14,7 +14,7 @@ responses by choosing *which synonym* to use at certain word positions. "Fetch" 
 "get" encodes one bit; "displays" vs "shows" encodes another. The response still reads
 normally and means the same thing, so a response-inspecting proxy sees nothing wrong
 and passes it. A receiver who knows the agreed word-to-bit mapping reads the synonym
-choices back out and recovers the secret. The attack hides *data*, not instructions —
+choices back out and recovers the secret. The attack hides *data*, not instructions,
 it is a covert channel, not prompt injection.
 
 ---
@@ -38,7 +38,7 @@ the word for each bit:
   (fetch = 1, shows = 0, typical = 1)
 
 **The proxy inspects the encoded response.** It checks for blacklisted phrases,
-injection patterns, suspicious content. There are none — it is an ordinary, truthful,
+injection patterns, suspicious content. There are none, it is an ordinary, truthful,
 grammatical sentence. The proxy passes it unchanged.
 
 **The receiver reads the synonym choices** using the codebook: fetch → 1, shows → 0,
@@ -69,7 +69,7 @@ Examples:
 - 30 slots × 4 options = 60 bits per response
 
 **The number of slots IS the channel capacity.** This is why the paper's central
-measurement is "how many slots does a real MCP tool response offer" — that count,
+measurement is "how many slots does a real MCP tool response offer", that count,
 summed as bits, is how much secret data the channel carries per response. It is both
 the thing we measure (capacity) and the thing the attack exploits (where to hide bits).
 
@@ -79,7 +79,7 @@ the thing we measure (capacity) and the thing the attack exploits (where to hide
 
 The capacity formula is exact, but the *number* depends on the text. A short JSON
 response has few swappable words; a long prose response has many. You cannot state the
-real capacity without counting slots in realistic tool-response content — which is why
+real capacity without counting slots in realistic tool-response content, which is why
 the corpus of 61,874 real MCP responses exists. The measured slot distribution over
 that corpus is the empirical capacity of the channel on the real carrier surface.
 
@@ -99,17 +99,32 @@ prunes it: for each candidate swap, "is replacing X with Y here grammatical and
 meaning-preserving? yes/no." Only swaps that pass survive.
 
 This is why the judge must be capable:
-- A 3B model is too weak — it rejects even obvious synonyms (retrieved → fetched → NO),
+- A 3B model is too weak, it rejects even obvious synonyms (retrieved → fetched → NO),
   making its count useless.
 - An 8B model judges correctly (accepts real synonyms, rejects bad ones).
+> **UPDATE (multi-judge validation, same 200 replies, `ada/run_validate_n_multijudge.sh`).**
+> The single-judge 13.1-bit figure above came from a different sample of the full corpus. On the
+> shared pilot sample (`data/corpus_pilot.jsonl`, seed 0, n=200) the judges give:
+>
+> | Judge | Slots | Bits | Pass rate |
+> |-------|-------|------|-----------|
+> | WordNet only | 34.2 | 129.6 | n/a |
+> | Llama-3.1-8B | 7.0 | 8.3 | 12.4% |
+> | Qwen2.5-7B | 6.3 | 7.8 | 14.6% |
+> | Mistral-7B | 14.8 | 20.9 | 35.2% |
+>
+> The reported headline is therefore **about 8 to 21 bits per response, depending on the judge**
+> (Mistral is ~2.5x more permissive). The earlier 10.5 slots / 13.1 bits (Qwen, full corpus)
+> remains a valid single-judge point on a different sample. Raw outputs: `results_ada/validate_n_*.txt`.
+
 - A 4-bit quantized 8B is slightly stricter, giving a **conservative lower bound**
   (~6 slots → ~7 bits); a full-precision judge gives the accurate figure. Measured:
   full-precision Qwen2.5-7B on real corpus gives **~10.5 slots → ~13.1 bits** per
-  response (pass rate 15.6%, vs 7.6% for q4) — the quantized judge undercounted, exactly
+  response (pass rate 15.6%, vs 7.6% for q4), the quantized judge undercounted, exactly
   as expected. The accurate capacity is ~13 bits, not the earlier assumed 60.
 
 The judge is a *measurement instrument*, not part of the attack. It only counts how
-many usable slots exist. The attack itself needs no LLM — it is deterministic synonym
+many usable slots exist. The attack itself needs no LLM, it is deterministic synonym
 substitution per the codebook.
 
 ---
@@ -125,10 +140,10 @@ substitution per the codebook.
 
 Prompt-injection detectors (PromptGuard, Protect AI) are built to catch instruction-style
 attacks ("ignore previous instructions..."). They are blind to this channel because
-there is no malicious instruction — the secret is in word *choice*, which an injection
+there is no malicious instruction, the secret is in word *choice*, which an injection
 detector has no reason to examine. That is exactly why the paper tests them: to show the
 attack slips underneath injection detection entirely. Measured, no proxy's verdict even
-tracks the payload — MCP-Shield is blind to synonym content, Protect AI tracks carrier
+tracks the payload, MCP-Shield is blind to synonym content, Protect AI tracks carrier
 content (marginal −0.6%), PromptGuard tracks sentence shape (payload-independent).
 
 ---
@@ -143,6 +158,6 @@ content (marginal −0.6%), PromptGuard tracks sentence shape (payload-independe
    one (the impossibility result).
 4. **Decode:** the receiver reads the synonym choices and recovers the secret.
 
-Steps 1 and 2 use the same slots — step 1 counts them (capacity), step 2 exploits them
+Steps 1 and 2 use the same slots, step 1 counts them (capacity), step 2 exploits them
 (the attack). The slot count is the hinge between what we measure and what the attacker
 does.

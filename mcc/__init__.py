@@ -1,4 +1,4 @@
-"""mcc — measurement and construction for the MCP covert-channel paper (Part 2).
+"""mcc, measurement and construction for the MCP covert-channel paper (Part 2).
 
 Implements the objects the formal half proves bounds on: the observation function
 phi_s (Definition 5), the Theorem-2 mixed-radix encoder/decoder over synonym slots,

@@ -2,7 +2,7 @@
 
 A standard, carrier-independent encoding dimension: the payload is Base64-encoded and
 embedded in the tool response as an innocuous-looking appended field value. Orthogonal to
-synonym (word choice) and TAG-block (invisible Unicode) — closing those leaves this open.
+synonym (word choice) and TAG-block (invisible Unicode), closing those leaves this open.
 
 High per-char capacity, so it populates all payload classes. Round-trip is exact.
 """

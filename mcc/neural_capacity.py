@@ -8,7 +8,7 @@ encoders). The neural encoder's capacity is *structural but vocabulary-gated*:
 A position becomes a slot only when (a) it has >= `window` anchors each side with a
 gap of >= window+1 to the previous slot, AND (b) every context word is in the
 predictor's vocabulary and the predictor yields >= k candidates. So unlike the
-synonym channel it needs **no LLM judge and no GPU** — it is deterministic — but it
+synonym channel it needs **no LLM judge and no GPU**, it is deterministic, but it
 *does* depend on the trained predictor's vocabulary, so we train the identical
 NumpyCBOWPredictor that `mcc.build_benchmark` uses to generate the shipped neural
 rows, making the reported capacity consistent with the dataset.
@@ -73,7 +73,7 @@ def _merge_into(path: str, neural: Dict[str, float]) -> None:
     d["neural"] = dict(neural)
     d["neural"]["_note"] = (
         "per-domain mean capacity in bits (CBOW top-k, k=4, 2 bit/slot); "
-        "deterministic, vocabulary-gated, no judge — measured by mcc.neural_capacity")
+        "deterministic, vocabulary-gated, no judge, measured by mcc.neural_capacity")
     with open(path, "w", encoding="utf-8") as fh:
         json.dump(d, fh, indent=2)
     print(f"merged neural capacities -> {path}")

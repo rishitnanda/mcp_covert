@@ -1,4 +1,4 @@
-# Datasheet — MCP Covert-Channel Benchmark (`mcc-8domain`)
+# Datasheet, MCP Covert-Channel Benchmark (`mcc-8domain`)
 
 Following *Datasheets for Datasets* (Gebru et al., 2021). This documents the released
 **stego benchmark** `data/benchmark/mcc-8domain.jsonl`. For the underlying cover corpus,
@@ -33,26 +33,33 @@ domain. The contribution is the carrier + framing, not the steganographic techni
     Unicode U+E0000–E007F), `base64` (field-embedded), `whitespace` (trailing space/tab),
     `neural_cbow` (CBOW top-k, numpy backend). Five independent residual channels
     (Theorem 3).
-  - **Domains:** docs, code, config_json, github_issue, db_dump, api_json, web_search, file_listing — the eight real
+  - **Domains:** docs, code, config_json, github_issue, db_dump, api_json, web_search, file_listing, the eight real
     MCP response types from the cover corpus.
   - **Payload classes:** `signal` (≤1 bit, "exfiltrate now"), `medium` (~48 bits, a key/
-    URL), `full` (fill capacity). synonym populates `signal`+`full` only — a *measured*
-    consequence (≈13-bit synonym capacity cannot carry a 32-bit medium); neural ships
+    URL), `full` (fill capacity). synonym populates `signal`+`full` only, a *measured*
+    consequence (≈8 to 21-bit synonym capacity (judge-dependent) cannot carry a 32-bit medium); neural ships
     `signal`+`full` where `full` is a conservative 8-bit payload (its true per-domain
     capacity is much higher, 13–256 bits, reported in the capacity analysis and
     `cell_weights`); tag/base64/whitespace populate all three.
 - **Counts.** Stego by encoder: tag/base64/whitespace 2,400 each, neural 2,347, **synonym
   1,224** (the synonym encoder is in-place, so its count is capacity-limited and
-  domain-dependent — zero for `db_dump` with no swappable prose). Clean: 2,400 unique covers
+  domain-dependent, zero for `db_dump` with no swappable prose). Clean: 2,400 unique covers
   (one per source), the false-positive-rate set.
-- **Invariant — verified decode.** Every `stego` row round-trips: it was decoded back with
+- **Invariant, verified decode.** Every `stego` row round-trips: it was decoded back with
   the matching decoder at generation and kept only if the recovered payload matched
   (`decode_verified == true` for all 10,771 stego rows). Clean rows are unmodified covers.
 - **Relationships / splits.** `split` ∈ {train, val, test} ≈ 80/10/10, assigned by a hash
   of `source_id`. **A cover's every encoder-version shares one `source_id` and therefore
-  one split** — verified: 0 source_ids cross splits. This is the key anti-leakage property:
+  one split**, verified: 0 source_ids cross splits. This is the key anti-leakage property:
   a steganalyzer cannot memorize a cover in training and recognize another encoding of it
   in test.
+- **Steganalyzer leaderboard (`mcc.steganalyzer`, two matched detectors, Ada GPU).**
+  A char-n-gram+logreg baseline and a fine-tuned DistilBERT were both trained on `train`,
+  evaluated on `test`. Per-encoder AUROC, baseline / DistilBERT: synonym 0.66 / 0.77, tag
+  0.57 / 0.50 (chance, DistilBERT's tokenizer strips the invisible Unicode it carries), 
+  whitespace 0.82 / 0.50 (same blind spot), base64 0.94 / 0.80, neural 0.99 / 0.99; overall
+  0.81 / 0.70. Held out `code`: 0.80 / 0.69, so neither detector is memorizing `code`
+  specifically. Full breakdown in `docs/RESULTS.md`.
 
 ---
 
@@ -91,7 +98,7 @@ Covers capped at 400 words. Labels are generative ground truth (not human judgem
 
 - Our generated stego rows are redistributable. Cover text licensing follows the source
   (corpus datasheet): repo files under their permissive licenses; github_issue/api_json are
-  GitHub public content/metadata (GitHub ToS — released as derived/transformed data);
+  GitHub public content/metadata (GitHub ToS, released as derived/transformed data);
   db_dump derives from the public Titanic dataset. Ship this datasheet with the data.
 - **Loading:** JSONL with a `split` column.
   ```python
@@ -112,10 +119,20 @@ Covers capped at 400 words. Labels are generative ground truth (not human judgem
     predictor would change which words carry bits but not the slot count, so capacity is
     unchanged; it is an optional provenance refinement, not a correctness issue.
   - Per-domain synonym-capacity weights for the three newer domains (github_issue, db_dump,
-    api_json) are **structural/provisional** here; measured weights from the full-precision
-    judge (GPU) are a pending refinement — they affect payload-class assignment, not row
-    validity.
-  - A **purpose-built steganalyzer leaderboard** (the strongest-adversary test) is
-    dataset-gated future work (GPU training on these splits).
+    api_json) are now **measured**, not provisional: `mcc.capacity_pilot` ran on Ada against
+    three full-precision GPU judges (Qwen2.5-7B, Mistral-7B-v0.2, Llama-3.1-8B), giving
+    `data/benchmark/cell_weights.json` and the per-judge `cell_weights_<model>.json` files.
+    Absolute bits are strongly judge-dependent (Mistral ~2x Qwen; Llama stricter still).
+    What is invariant across all three: `api_json` carries the least capacity under every
+    judge, and prose domains broadly beat structured JSON; the fine ordering is NOT fully
+    invariant (Llama elevates `web_search`/`file_listing` above `docs`), so claim only the
+    `api_json`-lowest floor and the broad prose-over-JSON tendency (see `docs/RESULTS.md`).
+    These weights are a reporting artifact for
+    the capacity analysis; payload-class assignment is fixed per encoder type and does not
+    read `cell_weights.json`, so row validity was never affected.
+  - The **purpose-built steganalyzer leaderboard** (the strongest-adversary test) is now
+    run, not future work: see the leaderboard bullet above and `docs/RESULTS.md`. Caveat:
+    one GPU detector architecture (DistilBERT) and one CPU baseline were run; a larger
+    model, a byte-level tokenizer, or an ensemble could still shift these numbers.
 - **Extending:** add an encoder by writing an adapter in `mcc.build_benchmark`; add a domain
   by harvesting into the corpus (see corpus datasheet).

@@ -1,4 +1,4 @@
-# Datasheet — MCP Tool-Response Cover Corpus
+# Datasheet, MCP Tool-Response Cover Corpus
 
 Following *Datasheets for Datasets* (Gebru et al., 2021, arXiv:1803.09010). This
 documents the **cover corpus** `data/corpus.jsonl`: the distribution of legitimate MCP
@@ -14,7 +14,7 @@ stego benchmark; it is the real carrier the benchmark is built on.
 - **Why created.** To measure covert-channel capacity and evaluate response-side proxies
   on the *real* MCP tool-response surface, and to serve as the carrier for a released
   steganography benchmark. The earlier corpus was a single collection method (GitHub
-  file-reads), ~96% prose+code — not representative of the MCP response field. This corpus
+  file-reads), ~96% prose+code, not representative of the MCP response field. This corpus
   broadens the carrier to **six real response types** so capacity claims generalize beyond
   one surface.
 - **Created by / funded.** Rishit Nanda (IIIT research). No external grant recorded.
@@ -38,7 +38,7 @@ stego benchmark; it is the real carrier the benchmark is built on.
   | db_dump | 600 | 600 | query result tables over the Titanic dataset in sqlite |
   | api_json | 550 | 550 | real GitHub repositories-API metadata objects |
 
-- **Sample, not exhaustive — and NOT a random sample of the field.** This is a *curated,
+- **Sample, not exhaustive, and NOT a random sample of the field.** This is a *curated,
   non-probabilistic* sample of common MCP response types. It is **not** representative of
   the full distribution of production MCP traffic, and no attempt was made to match such a
   distribution. Representativeness is over **response *shape*** (prose / code / structured
@@ -48,7 +48,7 @@ stego benchmark; it is the real carrier the benchmark is built on.
 - **Known skews / limitations (read before use):**
   - **Raw-count skew:** docs is 79% of records. The benchmark **caps per-domain covers at
     generation** (per-cell targets in `cell_weights.json`), so corpus skew does **not**
-    become benchmark skew — but the corpus itself is docs-heavy.
+    become benchmark skew, but the corpus itself is docs-heavy.
   - **Narrow provenance per new domain:** `db_dump` is one dataset (Titanic) queried many
     ways; `api_json` is one host (GitHub repositories API); `github_issue` is 6 Python/MCP
     repos. Content is real, but breadth within each domain is limited. Broadening (more DBs,
@@ -66,20 +66,20 @@ stego benchmark; it is the real carrier the benchmark is built on.
 - **Confidential/offensive content.** Public data only. Issue/PR text is user-authored
   public GitHub content and may contain opinions or names; no private data.
 - **External resources.** Self-contained JSONL; derived from public web sources (below)
-  that may change over time — regeneration reproduces, not byte-identically.
+  that may change over time, regeneration reproduces, not byte-identically.
 
 ---
 
 ## Collection process
 
 - **Mechanisms (all stdlib, reproducible):**
-  - `mcc/harvest.py` — `git clone --depth 1` of 15 permissive repos; files classified and
+  - `mcc/harvest.py`, `git clone --depth 1` of 15 permissive repos; files classified and
     chunked → docs/code/config_json.
-  - `mcc/harvest_issues.py` — GitHub REST API (`/repos/{repo}/issues?state=all`); title+body
+  - `mcc/harvest_issues.py`, GitHub REST API (`/repos/{repo}/issues?state=all`); title+body
     per issue/PR, honoring `GH_TOKEN`.
-  - `mcc/harvest_db.py` — fetch a real public CSV (Titanic) → in-memory sqlite → ≥500
+  - `mcc/harvest_db.py`, fetch a real public CSV (Titanic) → in-memory sqlite → ≥500
     distinct SELECT queries → markdown result tables.
-  - `mcc/harvest_api.py` — real public APIs (GitHub repositories API; RestCountries when
+  - `mcc/harvest_api.py`, real public APIs (GitHub repositories API; RestCountries when
     reachable) → each JSON object wrapped in the MCP envelope.
 - **Sampling strategy.** Deterministic enumeration (repo file walk; issue pagination;
   generated query grid; API pagination), not probabilistic. Capped at per-domain targets.
@@ -95,7 +95,7 @@ stego benchmark; it is the real carrier the benchmark is built on.
 - File reads: UTF-8 only, >50k chars skipped, prose chunked to ~200 words, <20-word pieces
   dropped. Issues: title+body joined, long bodies chunked. DB: 0-row results skipped,
   ≤25 rows rendered. API: non-200/empty skipped.
-- Raw envelope kept in `raw`. No stemming/tokenization — word order and exact text are
+- Raw envelope kept in `raw`. No stemming/tokenization, word order and exact text are
   preserved (the channel depends on them).
 - Domain tagging via `profile_domains.fine_domain()` (transparent heuristic on tool/method/
   extension), not a trained classifier.
@@ -115,7 +115,7 @@ stego benchmark; it is the real carrier the benchmark is built on.
 
 ## Distribution
 
-- **Licensing is mixed — check before redistributing:**
+- **Licensing is mixed, check before redistributing:**
   - docs/code/config_json: each repo's permissive license (MIT / BSD / Apache / CC-BY /
     PSF), recorded per record in `extra.license` where available.
   - github_issue / api_json: GitHub-hosted public content and API metadata, subject to

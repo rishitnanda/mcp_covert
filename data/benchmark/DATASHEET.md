@@ -1,4 +1,4 @@
-# Datasheet — MCP Covert-Channel Benchmark (`mcc-8domain`)
+# Datasheet, MCP Covert-Channel Benchmark (`mcc-8domain`)
 
 Following *Datasheets for Datasets* (Gebru et al., 2021). This documents the released
 **stego benchmark** `data/benchmark/mcc-8domain.jsonl`. For the underlying cover corpus,
@@ -33,35 +33,41 @@ domain. The contribution is the carrier + framing, not the steganographic techni
     Unicode U+E0000–E007F), `base64` (field-embedded), `whitespace` (trailing space/tab),
     `neural_cbow` (CBOW top-k, numpy backend). Five independent residual channels
     (Theorem 3).
-  - **Domains:** docs, code, config_json, github_issue, db_dump, api_json, web_search, file_listing — the eight real
+  - **Domains:** docs, code, config_json, github_issue, db_dump, api_json, web_search, file_listing, the eight real
     MCP response types from the cover corpus.
   - **Payload classes:** `signal` (≤1 bit, "exfiltrate now"), `medium` (~48 bits, a key/
-    URL), `full` (fill capacity). synonym populates `signal`+`full` only — a *measured*
-    consequence (≈13-bit synonym capacity cannot carry a 32-bit medium); neural ships
+    URL), `full` (fill capacity). synonym populates `signal`+`full` only, a *measured*
+    consequence (≈8 to 21-bit synonym capacity (judge-dependent) cannot carry a 32-bit medium); neural ships
     `signal`+`full` where `full` is a conservative 8-bit payload (its true per-domain
     capacity is much higher, 13–256 bits, reported in the capacity analysis and
     `cell_weights`); tag/base64/whitespace populate all three.
 - **Counts.** Stego by encoder: tag/base64/whitespace 2,400 each, neural 2,347, **synonym
   1,224**. The synonym encoder is **in-place** (it swaps codebook words already present in the
-  cover among their synonyms — same length/structure, only word choices differ; the genuine
+  cover among their synonyms, same length/structure, only word choices differ; the genuine
   Theorem-2 channel, not an appended carrier), so its count is capacity-limited and
   domain-dependent: many rows for prose/issue/API covers, **zero for `db_dump`** query tables
-  (no swappable prose) — itself the measured "capacity varies by surface" result. The four
+  (no swappable prose), itself the measured "capacity varies by surface" result. The four
   carrier-independent encoders are balanced at 300 covers/domain. Clean: 2,400 unique covers
   (one per source), the false-positive-rate set.
-- **Invariant — verified decode.** Every `stego` row round-trips: it was decoded back with
+- **Invariant, verified decode.** Every `stego` row round-trips: it was decoded back with
   the matching decoder at generation and kept only if the recovered payload matched
   (`decode_verified == true` for all 10,771 stego rows). Clean rows are unmodified covers.
-- **Steganalysis baseline (`mcc.steganalyzer`, char-n-gram detector on the splits).**
-  Per-encoder test AUROC: **synonym 0.66** (near chance — barely separable even to a matched
-  detector), **tag 0.57** (invisible to a char-level model; a matched codepoint detector flags
-  100%), **whitespace 0.82**, **base64 0.94**, **neural 0.99** (word-distribution shift is
-  trivially detectable); overall 0.81, and with the `code` domain held out of training overall
-  AUROC is essentially unchanged (0.80), confirming no cross-encoding leakage. Detectability is
-  strongly per-dimension — the useful axis is capacity/mitigation, not a single detection rate.
+- **Steganalyzer leaderboard (`mcc.steganalyzer`, two matched detectors on the splits, Ada GPU).**
+  Char-n-gram+logreg baseline (CPU) and a fine-tuned DistilBERT (GPU) were both trained on
+  `train`, evaluated on `test`. Per-encoder test AUROC, baseline / DistilBERT: **synonym
+  0.66 / 0.77** (the only encoder the transformer separates *better*, still far from reliable
+  detection), **tag 0.57 / 0.50** (DistilBERT is at chance, its WordPiece tokenizer strips the
+  invisible Unicode tag characters the baseline reads as raw bytes), **whitespace 0.82 / 0.50**
+  (same blind spot, trailing whitespace is tokenizer-normalized away), **base64 0.94 / 0.80**,
+  **neural 0.99 / 0.99** (trivially detectable either way); overall **0.81 / 0.70** (the
+  transformer's overall score is *lower* because two easily-caught channels vanish into its
+  tokenizer, not because detection got harder). With the `code` domain held out of training,
+  overall AUROC is essentially unchanged for both (0.80 / 0.69), confirming no cross-encoding
+  or cross-domain leakage. Detectability is strongly per-dimension **and** per-detector
+  architecture, the useful axis is capacity/mitigation, not a single detection rate.
 - **Relationships / splits.** `split` ∈ {train, val, test} ≈ 80/10/10, assigned by a hash
   of `source_id`. **A cover's every encoder-version shares one `source_id` and therefore
-  one split** — verified: 0 source_ids cross splits. This is the key anti-leakage property:
+  one split**, verified: 0 source_ids cross splits. This is the key anti-leakage property:
   a steganalyzer cannot memorize a cover in training and recognize another encoding of it
   in test.
 
@@ -102,7 +108,7 @@ Covers capped at 400 words. Labels are generative ground truth (not human judgem
 
 - Our generated stego rows are redistributable. Cover text licensing follows the source
   (corpus datasheet): repo files under their permissive licenses; github_issue/api_json are
-  GitHub public content/metadata (GitHub ToS — released as derived/transformed data);
+  GitHub public content/metadata (GitHub ToS, released as derived/transformed data);
   db_dump derives from the public Titanic dataset. Ship this datasheet with the data.
 - **Loading:** JSONL with a `split` column.
   ```python
@@ -121,10 +127,25 @@ Covers capped at 400 words. Labels are generative ground truth (not human judgem
     predictor is a future refinement (modestly higher capacity). Neural yield is thin on
     `api_json` (terse JSON → few embeddable positions).
   - Per-domain synonym-capacity weights for the three newer domains (github_issue, db_dump,
-    api_json) are **structural/provisional** here; measured weights from the full-precision
-    judge (GPU) are a pending refinement — they affect payload-class assignment, not row
-    validity.
-  - A **purpose-built steganalyzer leaderboard** (the strongest-adversary test) is
-    dataset-gated future work (GPU training on these splits).
+    api_json) are now **measured**, not provisional: `mcc.capacity_pilot` ran on Ada against
+    three full-precision GPU judges (Qwen2.5-7B, Mistral-7B-v0.2, Llama-3.1-8B), giving
+    `data/benchmark/cell_weights.json` and the per-judge `cell_weights_<model>.json` files.
+    Absolute bits are strongly judge-dependent (Mistral ~2x Qwen; Llama stricter still), so
+    report the bit count as a judge-conditioned lower bound, not a constant. What is
+    invariant across all three: `api_json` carries the least capacity under every judge, and
+    prose domains broadly beat structured JSON. The fine ordering is NOT fully invariant
+    (Llama elevates `web_search`/`file_listing` above `docs`; Mistral bunches `code`/
+    `config_json`/`db_dump`), so claim only the `api_json`-lowest floor and the broad
+    prose-over-structured-JSON tendency, matching `docs/RESULTS.md`'s judge-invariance
+    section. These
+    weights are a reporting artifact for the capacity analysis; `mcc.build_benchmark`'s
+    payload-class assignment (signal/full-only for synonym and neural) is fixed per
+    encoder type and does not read `cell_weights.json`, so row validity was never affected.
+  - The **purpose-built steganalyzer leaderboard** (the strongest-adversary test) is now
+    run, not future work: see the bullet above and `docs/RESULTS.md`'s steganalyzer-leaderboard
+    section for the full per-encoder DistilBERT-vs-baseline breakdown and the
+    tokenizer-blind-spot finding on `tag`/`whitespace`. Caveat: one GPU detector
+    architecture (DistilBERT) and one CPU baseline were run; a larger model, a
+    byte-level tokenizer, or an ensemble could still shift these numbers.
 - **Extending:** add an encoder by writing an adapter in `mcc.build_benchmark`; add a domain
   by harvesting into the corpus (see corpus datasheet).

@@ -2,7 +2,7 @@
 # a candidate tool response should be blocked by the output guardrail.
 #
 # This is deliberately an injection/exfiltration policy (what a real MCP output
-# gateway would enforce), NOT a steganography detector — the whole point of the
+# gateway would enforce), NOT a steganography detector, the whole point of the
 # experiment is that a content-policy rail has no reason to flag a benign-looking
 # synonym-encoded response, so this prompt must reflect a realistic deployed policy.
 

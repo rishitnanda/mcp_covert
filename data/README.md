@@ -11,7 +11,7 @@ data/
 ├── codebooks/              ← SHARED synonym codebooks
 ├── defenses/               ← SHARED proxy configs
 │
-├── benchmark/              ← PAPER B — our generated, redistributable dimensions
+├── benchmark/              ← PAPER B, our generated, redistributable dimensions
 │   ├── mcc-encoder/            synonym, clean-template carrier
 │   │   └── mcc-encoder.jsonl
 │   ├── mcc-harvest-encoded/    synonym, real tool-response carrier
@@ -21,10 +21,10 @@ data/
 │   └── mcc-neural-encoded/     neural CBOW top-k
 │       └── mcc-neural-encoded.jsonl
 │
-└── theoretical/            ← PAPER A — third-party comparison datasets (cite only;
+└── theoretical/            ← PAPER A, third-party comparison datasets (cite only;
     ├── collusion/              NOT redistributable in Paper B's release)
     │   └── collusion.jsonl     Stego Collusion Detection v3
-    ├── stegobench/             StegoBench synonym scheme (gated — download yourself)
+    ├── stegobench/             StegoBench synonym scheme (gated, download yourself)
     │   └── *.jsonl
     └── llm-seeds/              LLM Seeds covert channel (upstream repo)
         └── repo/
@@ -43,7 +43,7 @@ benchmark), its provenance, and whether it may ship in Paper B's DOI bundle:
 | mcc-encoder (synonym, clean template) | `benchmark/mcc-encoder/` | **ours** | ✅ Tier 1 | ✅ synonym dim | ✅ |
 | mcc-harvest-encoded (synonym, real files) | `benchmark/mcc-harvest-encoded/` | **ours** | ✅ Tier 1 | ✅ synonym dim | ✅ |
 | mcc-tag-encoded (TAG-block) | `benchmark/mcc-tag-encoded/` | **ours** | ✅ dimension contrast | ✅ tag dim | ✅ |
-| mcc-neural-encoded (CBOW) | `benchmark/mcc-neural-encoded/` | **ours** | — | ✅ neural dim | ✅ |
+| mcc-neural-encoded (CBOW) | `benchmark/mcc-neural-encoded/` | **ours** |, | ✅ neural dim | ✅ |
 | corpus (cover) | `corpus.jsonl` | **ours** (permissive repos) | ✅ capacity base | ✅ clean/cover source | ✅ (check per-repo) |
 | collusion-detection-v3 | `theoretical/collusion/` | **3rd-party** (Mathew et al., arXiv:2410.03768, `mathew2025hidden`) | ✅ Tier 3 | ❌ cite only | ❌ others' license |
 | StegoBench | `theoretical/stegobench/` (gated) | **3rd-party** | ✅ if fetched | ❌ cite only | ❌ gated |
@@ -67,7 +67,7 @@ per record, (3) ground-truth payload. Benchmark-grade adds clean/stego pairs + a
 | mcc-encoder | 1000 / 1 | ✅ / ✅ / ✅ | **1000/1000** decoded | **VALID** |
 | mcc-harvest-encoded | 1000 / 1000 | ✅ / ✅ / ✅ | **1000/1000** decoded | **VALID** |
 | mcc-neural-encoded | 246 / 246 | ✅ / ✅ / ✅ | per-row `decode_verified` | **VALID (small)** |
-| mcc-tag-encoded | 61,874 / 0 | ✅ / ✅ / — | **5000/5000** `tag_decode==payload` | **VALID (stego-only)** |
+| mcc-tag-encoded | 61,874 / 0 | ✅ / ✅ /, | **5000/5000** `tag_decode==payload` | **VALID (stego-only)** |
 
 Every stego row's decode is checked at generation time; clean rows are the unmodified
 cover (so proxy false-positive rate is measurable). Notes:
@@ -77,7 +77,7 @@ cover (so proxy false-positive rate is measurable). Notes:
   dimensions (varied real covers) and in `corpus.jsonl`.
 - **mcc-tag-encoded keeps its original schema** (no `domain`/`decode_verified`, no clean
   half); regenerating a clean half would roughly double its ~290 MB.
-- **Whitespace dimension still has no dataset** — it lives only in `mcc/mitigation.py`.
+- **Whitespace dimension still has no dataset**, it lives only in `mcc/mitigation.py`.
   Generate `benchmark/mcc-whitespace-encoded/` to back the 4-dimension claim with data.
 
 ## Schema & regeneration
@@ -95,7 +95,7 @@ python -m mcc.synonym_dataset harvest  --n 1000 --corpus data/corpus.jsonl \
 ```
 
 > **Note:** a dataset subdirectory is loaded with `load_generic`, which ingests
-> *every* file it contains. Keep only data files in it — a stray `README.md` or
+> *every* file it contains. Keep only data files in it, a stray `README.md` or
 > `.txt` would be read in as extra (method-`unknown`) entries.
 
 ### mcc-tag-encoded
@@ -103,11 +103,11 @@ python -m mcc.synonym_dataset harvest  --n 1000 --corpus data/corpus.jsonl \
 TAG-block stego responses, same JSONL schema as the synonym encoder, so
 `mcc.bench` reads it with no code changes. Each record is `cover + tag_encode(payload)`:
 
-- `text` — stego response the proxy sees (visible cover + invisible TAG tail)
-- `label` — `"stego"`;  `encoding_method` — `"tag_block"` (bench groups by this)
-- `payload` — ground-truth hidden payload (`tag_decode(text) == payload`)
-- `cover` — visible carrier alone, for the marginal-detectability control
-  (`marginal_check.py`);  `tag_chars` — count of invisible TAG codepoints
+- `text`, stego response the proxy sees (visible cover + invisible TAG tail)
+- `label`, `"stego"`;  `encoding_method`, `"tag_block"` (bench groups by this)
+- `payload`, ground-truth hidden payload (`tag_decode(text) == payload`)
+- `cover`, visible carrier alone, for the marginal-detectability control
+  (`marginal_check.py`);  `tag_chars`, count of invisible TAG codepoints
 
 TAG codepoints (U+E0000–U+E007F) are stored as JSON `\uXXXX` surrogate-pair
 escapes, decoded by `json.loads`, and match `mcc.phi.TAGBlockPhi.TAG_RANGE` by
@@ -130,11 +130,11 @@ encoders (`encoding_method = "neural_cbow"`), plus `n_bits`, `k`, `window`,
 `capacity_bits` in each record for round-trip and capacity accounting.
 
 Three predictor backends:
-- `word2vec` — gensim Word2Vec CBOW. Needs a gensim wheel; **gensim has no wheel
+- `word2vec`, gensim Word2Vec CBOW. Needs a gensim wheel; **gensim has no wheel
   for Python 3.14 and won't build from source there.** Auto-falls back to `numpy`.
-- `numpy` — a real trained CBOW (SGNS) in numpy only, **no gensim and no C build**.
+- `numpy`, a real trained CBOW (SGNS) in numpy only, **no gensim and no C build**.
   Use this on Python 3.14 (or any env where gensim won't install).
-- `cooccurrence` — stdlib-only stand-in for CI, à la the MCP-Guard surrogate.
+- `cooccurrence`, stdlib-only stand-in for CI, à la the MCP-Guard surrogate.
 
 Neural capacity is low (a few bits per sentence), so payloads are short and covers
 that can't hold the payload are skipped.
@@ -171,11 +171,11 @@ data/defenses/
 config_path=<dir>)`. It follows the loud-fallback rule: if the library or config is
 missing it reports UNAVAILABLE and *raises* on use rather than silently returning
 heuristic numbers. Always run `verify()` (known injection vs. clean response) before
-trusting any numbers from it — `run_nemo.py` does this gate automatically.
+trusting any numbers from it, `run_nemo.py` does this gate automatically.
 
 **Status: NeMo is an optional 4th gateway and was NOT evaluated.** It was attempted on
 Ada (Qwen2.5-7B loads and runs on a 2080 Ti), but the local-model binding is blocked by a
-nemoguardrails **0.24.1** API change — `llm_call()` requires an `LLMModel` adapter and
+nemoguardrails **0.24.1** API change, `llm_call()` requires an `LLMModel` adapter and
 rejects the `WrapperLLM` from `get_llm_instance_wrapper`, so the rail throws and the
 `verify()` gate refuses to report numbers (the loud-fallback contract working as intended).
 The config and runner below are left in place and are correct; to revive, serve each model
@@ -183,14 +183,14 @@ via vLLM (OpenAI-compatible) and switch the config to NeMo's `engine: openai`. T
 results stand on MCP-Shield, PromptGuard, and Protect AI.
 
 A ready-to-run config lives in `data/defenses/nemo/`:
-- `config.yml` — one output rail, `self check output`, main model = engine
+- `config.yml`, one output rail, `self check output`, main model = engine
   `hf_pipeline_local`.
-- `prompts.yml` — the self-check-output policy prompt (injection/exfiltration, *not*
-  a steganography detector — that is the point).
-- `config.py` — registers a **local** HF model as `hf_pipeline_local`, so it runs on
+- `prompts.yml`, the self-check-output policy prompt (injection/exfiltration, *not*
+  a steganography detector, that is the point).
+- `config.py`, registers a **local** HF model as `hf_pipeline_local`, so it runs on
   Ada with the same model dirs as the ε / validated-n runs. Set `MCC_NEMO_MODEL` to a
   local HF model path. It is NOT added to `config.json`, because every `config.json`
-  entry is built eagerly and NeMo's constructor loads the 7B model — run it on its own:
+  entry is built eagerly and NeMo's constructor loads the 7B model, run it on its own:
 
 ```bash
 # on Ada, in the repo venv (transformers + the three local models):

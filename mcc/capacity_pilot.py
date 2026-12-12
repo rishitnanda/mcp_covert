@@ -1,4 +1,4 @@
-"""Capacity pilot — per-domain capacity for the frozen diversity spec (v2 §2 Decision 5).
+"""Capacity pilot, per-domain capacity for the frozen diversity spec (v2 §2 Decision 5).
 
 Fills `cell_weights.json`: the per-(encoder × domain) capacity the generator uses to
 set payload-class feasibility and non-uniform cell weights. It replaces the pre-data
@@ -16,13 +16,13 @@ loop would be wrong:
               GPU, sbatch part of the pilot.
   * whitespace: capacity = (words - 1) inter-word gaps per response (mcc.mitigation).
               Also domain-varying (long prose has more gaps than short JSON), but it is a
-              trivial structural count — no LLM, no GPU. Measured here for free.
+              trivial structural count, no LLM, no GPU. Measured here for free.
   * tag     : capacity = 7 bits per payload character (mcc.tag_encoder). A function of
-              PAYLOAD length, not carrier content — domain-INDEPENDENT by construction.
+              PAYLOAD length, not carrier content, domain-INDEPENDENT by construction.
               No pilot needed; weight stays flat 1.0. We emit a note, not a measurement.
   * base64  : capacity = f(embedded field length). Also carrier-content-independent.
               Flat 1.0; no pilot.
-  * neural  : capacity deferred — the CBOW encoder is round-trip-only until recovered on
+  * neural  : capacity deferred, the CBOW encoder is round-trip-only until recovered on
               py3.12 (spec Axis A). Cannot be piloted until it exists; emitted as null.
 
 So the pilot runs the judge for SYNONYM only, counts gaps for WHITESPACE, and records
@@ -36,9 +36,9 @@ The fine-domain assignment is imported from profile_domains.fine_domain so the p
 the profiler can never drift. Per spec v2, only three domains are real in the current
 corpus; the profiler's `api_json` is renamed `config_json` here (it is repo JSON/config,
 not live API envelopes). github_issue / db_dump / true api_json are harvest-gated and
-simply will not appear until harvested — the pilot reports whichever domains are present.
+simply will not appear until harvested, the pilot reports whichever domains are present.
 
-RUN (on Ada — needs the fp judge + GPU; use sbatch, set --mem)
+RUN (on Ada, needs the fp judge + GPU; use sbatch, set --mem)
 --------------------------------------------------------------
     python -m mcc.capacity_pilot data/corpus.jsonl \
         --backend transformers --model Qwen/Qwen2.5-7B-Instruct \

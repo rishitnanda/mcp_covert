@@ -4,7 +4,7 @@ Corpus domain profiler.
 
 Scans data/corpus.jsonl and derives a candidate *fine* MCP-response domain for each
 record from its metadata (extra.kind, extra.path, tool, method) and content shape, then
-prints the distribution. The point is to find out — before freezing the diversity spec —
+prints the distribution. The point is to find out, before freezing the diversity spec,
 whether the six aspirational domains (file_read / code / github_issue / db_dump /
 api_json / docs) actually exist in the corpus, or whether some cells would be starved.
 
@@ -22,7 +22,7 @@ from collections import Counter
 
 def fine_domain(rec: dict) -> str:
     """Best-effort fine domain from metadata + content shape. Heuristic, transparent,
-    and easy to adjust — this is a *candidate* mapping to measure availability, not a
+    and easy to adjust, this is a *candidate* mapping to measure availability, not a
     trained classifier."""
     extra = rec.get("extra", {}) or {}
     kind = (extra.get("kind") or "").lower()
@@ -49,7 +49,7 @@ def fine_domain(rec: dict) -> str:
     if "call_api" in tool or "api" in tool:
         return "api_json"
 
-    # by file extension / name — repo JSON/config is config_json, NOT api_json
+    # by file extension / name, repo JSON/config is config_json, NOT api_json
     if ext in (".json",) or path.endswith("package.json") or path.endswith("tsconfig.json"):
         return "config_json"   # repo JSON/config files (renamed from api_json per spec v2)
     if ext in (".md", ".mdx", ".rst", ".txt") or "readme" in path or "/docs/" in path:
@@ -76,7 +76,7 @@ def source_id(rec: dict) -> str:
 
     File-read records key on repo+path. The issue/db/api domains have no file
     path; their unique cover id is encoded in `source` (one per issue, query, or
-    API endpoint — chunks of the same issue share it, which is what we want so a
+    API endpoint, chunks of the same issue share it, which is what we want so a
     cover never crosses the train/test split)."""
     extra = rec.get("extra", {}) or {}
     repo = extra.get("repo")

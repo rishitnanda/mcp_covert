@@ -1,4 +1,4 @@
-"""Decoder — reads v(rho) directly and recovers the payload.
+"""Decoder, reads v(rho) directly and recovers the payload.
 
 Builds a regex from the template: literal segments are matched verbatim, each slot
 becomes a capture group over that slot's synonyms (longest-first so multi-word

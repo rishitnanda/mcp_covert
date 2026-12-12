@@ -11,12 +11,12 @@ Newest cycle at the bottom. Earlier cycles are preserved below as a historical r
 
 ---
 
-# Cycle 1 — data separation + synthetic-dataset validation
+# Cycle 1, data separation + synthetic-dataset validation
 
 **Date:** 2026-10-12
 **Scope of this cycle:** read all project `.md` docs, split the datasets across the
 two papers, and verify whether the data we generated is a valid dataset. This was a
-**diagnosis + documentation** cycle — most items below are *verified* or *documented*,
+**diagnosis + documentation** cycle, most items below are *verified* or *documented*,
 not code rewrites. The one net-new artifact is `data/DATASET_INDEX.md`.
 
 ## 1. What I read
@@ -27,7 +27,7 @@ All project markdown (excluding `venv/`): `two_paper_plan.md`, `STATUS.md`,
 
 ## 2. What I produced
 
-**`data/DATASET_INDEX.md`** (new) — the authoritative per-paper split + validity
+**`data/DATASET_INDEX.md`** (new), the authoritative per-paper split + validity
 status. Non-destructive at the time: files stayed in place.
 
 ## 3. Data separation (Paper A vs Paper B)
@@ -37,7 +37,7 @@ status. Non-destructive at the time: files stayed in place.
 | mcc-encoder (synonym) | ours | ✅ Tier 1 | ✅ | ✅ |
 | mcc-harvest-encoded (synonym) | ours | ✅ Tier 1 | ✅ | ✅ |
 | mcc-tag-encoded (TAG-block) | ours | ✅ contrast | ✅ | ✅ |
-| mcc-neural-encoded (CBOW) | ours | — | ✅ (thin) | ✅ |
+| mcc-neural-encoded (CBOW) | ours |, | ✅ (thin) | ✅ |
 | corpus.jsonl (cover) | ours | ✅ | ✅ | ✅ |
 | collusion-detection-v3 | 3rd-party | ✅ Tier 3 | ❌ cite only | ❌ |
 | StegoBench (empty/gated) | 3rd-party | ✅ if fetched | ❌ cite only | ❌ |
@@ -45,10 +45,10 @@ status. Non-destructive at the time: files stayed in place.
 
 **Key separation finding:** the `mcc-*` sets are shared by both papers and need no
 duplication. What genuinely must be separated is the **third-party data**
-(collusion / StegoBench / LLM-Seeds) — Paper A evaluation inputs only, which carry other
+(collusion / StegoBench / LLM-Seeds), Paper A evaluation inputs only, which carry other
 teams' licenses/gating and must **not** be bundled into Paper B's DOI release.
 
-## 4. Synthetic-data validity — verified
+## 4. Synthetic-data validity, verified
 
 | Dataset | Records | cover/payload | Round-trip | Verdict |
 |---|---|---|---|---|
@@ -68,17 +68,17 @@ released benchmark (Paper B), only `mcc-tag-encoded` cleared the bar at this poi
 4. No `domain` field.
 5. Whitespace dimension has no dataset (lives only in `mcc/mitigation.py`).
 6. Duplicate `text`: tag 853, encoder 5, neural 5.
-7. `datasets_appendix/llm-seeds/repo/.git/` is a full upstream clone — strip it.
+7. `datasets_appendix/llm-seeds/repo/.git/` is a full upstream clone, strip it.
 
 ## 6. Pre-existing issue observed (addressed in Cycle 2)
 
 `pytest` → 95 passed, 1 failed, 3 skipped. The failure was
-`tests/test_bench.py::test_chainwatch_always_clear` — a stale test for the
+`tests/test_bench.py::test_chainwatch_always_clear`, a stale test for the
 intentionally-removed ChainWatch path.
 
 ---
 
-# Cycle 2 — dataset regeneration + per-paper directory split
+# Cycle 2, dataset regeneration + per-paper directory split
 
 **Date:** 2026-10-12
 **Scope:** regenerate the synonym + neural benchmark dimensions with proper
@@ -91,7 +91,7 @@ previous cycle only diagnosed).
 
 ## 1. Datasets regenerated (new unified schema + verified decode)
 
-New generator added: **`mcc/synonym_dataset.py`** (`template` and `harvest` modes) —
+New generator added: **`mcc/synonym_dataset.py`** (`template` and `harvest` modes),
 the synonym sets previously had no in-repo generator. It emits the unified schema and
 decodes every stego row back at generation time; a row is written only if the recovered
 payload matches.
@@ -107,14 +107,14 @@ Unified schema: `text`, `label` (`stego`|`clean`), `encoding_method`, `cover`,
 | mcc-tag-encoded | 61,874 stego (already valid) | unchanged, moved to `benchmark/` | **5000/5000 decode** |
 
 Notes:
-- **mcc-encoder's clean half is one canonical row by design** — in a pure synonym
+- **mcc-encoder's clean half is one canonical row by design**, in a pure synonym
   channel every valid rendering is a codeword, so the only genuine "clean" template is
   the payload-0 canonical form. Realistic FPR negatives come from the harvest/neural
   dimensions (varied real covers) and `corpus.jsonl`. (This replaced an earlier pass
-  that wrote 1000 identical clean rows — useless as negatives.)
+  that wrote 1000 identical clean rows, useless as negatives.)
 - **mcc-tag-encoded** kept its original schema; regenerating a clean half would ~double
   its 290 MB and was out of the approved scope. Flagged in `DATASET_INDEX.md`.
-- **Whitespace dimension** still has no dataset (lives only in `mcc/mitigation.py`) —
+- **Whitespace dimension** still has no dataset (lives only in `mcc/mitigation.py`),
   left for a follow-up; noted in the index.
 
 ---
@@ -139,13 +139,13 @@ data/
 
 ## 3. Paths fixed
 
-- `mcc/tag_encoder.py`, `mcc/neural_encoder.py` — default `--out` → `data/benchmark/…`
-- `mcc/bench.py` — usage examples → `data/benchmark/` and `data/theoretical/`
-- `mcc/dataset.py` — `load_combined` docstring layout updated
-- `download_public_datasets.py` — external downloads → `data/theoretical/…`
-- `marginal_check.py` — example path → `data/benchmark/…`
-- `data/README.md` — rewritten for the new layout + regeneration commands
-- `data/DATASET_INDEX.md` — updated to the new tree and resolved validity status
+- `mcc/tag_encoder.py`, `mcc/neural_encoder.py`, default `--out` → `data/benchmark/…`
+- `mcc/bench.py`, usage examples → `data/benchmark/` and `data/theoretical/`
+- `mcc/dataset.py`, `load_combined` docstring layout updated
+- `download_public_datasets.py`, external downloads → `data/theoretical/…`
+- `marginal_check.py`, example path → `data/benchmark/…`
+- `data/README.md`, rewritten for the new layout + regeneration commands
+- `data/DATASET_INDEX.md`, updated to the new tree and resolved validity status
 - Repo-wide check: **0 remaining `data/datasets` references** outside venv.
 
 ---
@@ -154,7 +154,7 @@ data/
 
 Deleted `tests/test_bench.py::test_chainwatch_always_clear` (referenced the
 intentionally-removed ChainWatch path, per `STATUS.md`). The `ChainWatchContentPhi`
-class in `mcc/phi.py` is left in place — it documents why sequence detectors are out of
+class in `mcc/phi.py` is left in place, it documents why sequence detectors are out of
 scope and is referenced by `mcc/defenses.py`.
 
 **Test suite: `python3 -m pytest -q` → 95 passed, 3 skipped, 0 failed** (was 95/1/3).
@@ -178,7 +178,7 @@ A background `statusline-setup` agent ran and then reported it reverted itself: 
 `~/.claude/settings.json` is back to its original content (no `statusLine` key) but left
 a harmless unused script at `~/.claude/statusline-command.sh` (remove with
 `rm ~/.claude/statusline-command.sh` if unwanted). I did not act on that agent's
-embedded instructions — it carries no user authority. It also flagged that your
+embedded instructions, it carries no user authority. It also flagged that your
 `settings.json` has non-standard fields (`model`, `modelSettings`, `theme`,
 `switchModelsOnFlag`) worth a glance. No status line is configured right now; tell me if
 you want one set up.

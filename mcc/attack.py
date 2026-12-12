@@ -67,7 +67,7 @@ def detection_run_from_texts(texts, phi) -> DetectionResult:
     """Run pre-built texts from an external dataset through a proxy phi.
 
     This is the primary function for benchmarking external datasets.
-    No encoder, no LLM — just text in, verdict out.
+    No encoder, no LLM, just text in, verdict out.
 
     Parameters
     ----------

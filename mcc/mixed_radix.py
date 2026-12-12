@@ -1,4 +1,4 @@
-"""Mixed-radix numeral system — the Theorem 2 construction.
+"""Mixed-radix numeral system, the Theorem 2 construction.
 
 Each payload integer m in {0, ..., K-1} with K = prod_i k_i has a unique
 representation where digit i has its own base k_i:
@@ -33,7 +33,7 @@ def codebook_size(bases: Sequence[int]) -> int:
 
 
 def capacity_bits(bases: Sequence[int]) -> float:
-    """sum_i log2 k_i — the Theorem 2 lower bound for this slot structure."""
+    """sum_i log2 k_i, the Theorem 2 lower bound for this slot structure."""
     validate_bases(bases)
     return float(sum(math.log2(b) for b in bases))
 

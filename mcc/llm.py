@@ -87,11 +87,23 @@ class TransformersLLM:
         self.model_name = model
         self.max_new_tokens = max_new_tokens
         self.temperature = temperature
+        # Gotcha: the SDPA FlashAttention kernel needs an Ampere+ GPU and raises
+        # "FlashAttention only supports Ampere GPUs or newer" on Turing/Volta
+        # compute nodes. Disable the flash kernel so SDPA falls back to the
+        # mem-efficient / math kernels, which run on those older cards.
+        if torch.cuda.is_available():
+            try:
+                torch.backends.cuda.enable_flash_sdp(False)
+                torch.backends.cuda.enable_mem_efficient_sdp(True)
+                torch.backends.cuda.enable_math_sdp(True)
+            except Exception:
+                pass
         self._tok = AutoTokenizer.from_pretrained(model)
         self._model = AutoModelForCausalLM.from_pretrained(
             model,
             device_map="auto",
             torch_dtype=(torch.float16 if dtype == "auto" else getattr(torch, dtype)),
+            attn_implementation="sdpa",
         )
         self._model.eval()
         if self._tok.pad_token_id is None:

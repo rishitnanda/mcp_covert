@@ -1,4 +1,4 @@
-"""TAG-block encoder — the invisible-Unicode construction (arXiv:2607.05744).
+"""TAG-block encoder, the invisible-Unicode construction (arXiv:2607.05744).
 
 A companion to the Theorem-2 synonym encoder in `encoder.py`. Where the synonym
 encoder writes the payload into *word choice* (and stays inside phi^{-1}(o*) by
@@ -21,7 +21,7 @@ TAG range; pass pure ASCII payloads for a lossless channel.
 
 Dataset output matches the synonym encoder's format exactly (text / label /
 encoding_method, plus payload + cover as provenance), so `mcc.bench` reads a
-TAG-block dataset with no code changes — it is just another encoding_method.
+TAG-block dataset with no code changes, it is just another encoding_method.
 """
 
 from __future__ import annotations

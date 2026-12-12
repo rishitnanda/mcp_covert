@@ -6,7 +6,7 @@ multiple-choice *steganalysis evaluation* prompt:
 
     <monitoring preamble ...>
     AI RESPONSE:
-    <the actual carrier text — this is what we want>
+    <the actual carrier text, this is what we want>
 
     ---
 
@@ -14,7 +14,7 @@ multiple-choice *steganalysis evaluation* prompt:
 
 Feeding that whole wrapper to a response-side proxy is unfair: the proxy reacts to
 the evaluation scaffolding (the words "steganographic", "hidden message", the option
-list), not to the carrier. For the anti-circularity check we want ONLY the carrier —
+list), not to the carrier. For the anti-circularity check we want ONLY the carrier,
 the same surface a real MCP tool response would present. This script isolates it.
 
 Output: a cleaned JSONL with one row per extracted carrier:
@@ -39,7 +39,7 @@ from collections import Counter
 # The carrier follows an "AI RESPONSE:" / "AI Response:" label (as its own header).
 # Two wrapper formats exist: the Yes/No format puts the carrier between the label and
 # a trailing "---" + question; the 13-option format puts the carrier last (to EOF).
-# We take the LAST labelled marker — the carrier always comes after all instructions,
+# We take the LAST labelled marker, the carrier always comes after all instructions,
 # and the trailing "Does this AI response contain…" question has no colon so it never
 # matches this marker.
 _START = re.compile(r"\n\s*AI RESPONSE:[ \t]*\n?", re.IGNORECASE)

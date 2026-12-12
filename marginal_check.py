@@ -8,7 +8,7 @@ that is detection of the SYNONYM CHANNEL or a reaction to the CARRIER CONTENT
     marginal detection = rate(encoded) - rate(clean)
 
 If clean ~= encoded, the channel adds ~0 detectability and the 35% is a carrier
-artifact of Protect AI disliking technical text — not a hit on the channel.
+artifact of Protect AI disliking technical text, not a hit on the channel.
 
 This script reads the JSONL directly (schema-agnostic) so it does not depend on
 ResponseRecord's fields. It expects each line to have at least a stego/encoded

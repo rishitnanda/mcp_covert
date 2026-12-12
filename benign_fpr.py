@@ -79,7 +79,7 @@ def main(argv=None) -> int:
         if flagged(phi, c["text"]):
             by_dom_flag[c["domain"]] += 1
 
-    print(f"benign FPR — proxy={args.proxy}  n={len(covers)} clean covers")
+    print(f"benign FPR, proxy={args.proxy}  n={len(covers)} clean covers")
     print(f"{'domain':14s} {'flagged':>8s} {'total':>6s} {'FPR':>7s}")
     total_f = total_n = 0
     rows = {}

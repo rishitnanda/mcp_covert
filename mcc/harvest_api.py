@@ -1,7 +1,7 @@
 """Harvest real public API responses as MCP tool responses (the `api_json` domain).
 
 An API-calling MCP server returns a JSON API envelope as v(rho). We call real public
-no-auth REST APIs and wrap each JSON response in the MCP result envelope — the true
+no-auth REST APIs and wrap each JSON response in the MCP result envelope, the true
 `api_json` surface (distinct from repo config JSON). Each response is one record.
 
 Stdlib only (urllib). `tool="call_api"` + structured `kind` so profile_domains tags
@@ -63,7 +63,7 @@ def harvest(target: int) -> List[ResponseRecord]:
     token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
     records: List[ResponseRecord] = []
 
-    # 1. RestCountries — real country data, one record per country (~250).
+    # 1. RestCountries, real country data, one record per country (~250).
     countries = _get(RESTCOUNTRIES)
     if isinstance(countries, list):
         for c in countries:
@@ -71,7 +71,7 @@ def harvest(target: int) -> List[ResponseRecord]:
             records.append(_record(c, "restcountries.com", f"/v3.1/alpha/{code}"))
         print(f"  restcountries: +{len(records)} real country responses")
 
-    # 2. GitHub repositories API — real repo metadata objects (paginate).
+    # 2. GitHub repositories API, real repo metadata objects (paginate).
     since = 0
     while len(records) < target:
         page = _get(f"{GH_API}/repositories?since={since}", token)

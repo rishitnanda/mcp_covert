@@ -244,7 +244,7 @@ def _build_default_defenses(
     else:
         defenses["MCP-Shield"] = PhiS()
 
-    # MCP-Guard (embedding classifier) — needs training data
+    # MCP-Guard (embedding classifier), needs training data
     if benign_corpus_path and os.path.exists(benign_corpus_path):
         from .corpus import read_jsonl, texts_of
         from .defenses import make_injections
